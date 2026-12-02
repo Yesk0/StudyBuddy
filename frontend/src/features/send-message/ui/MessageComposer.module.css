@@ -1,26 +1,32 @@
 .composer {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  padding: 4px 4px 4px 12px;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   transition:
-    border-color 0.12s,
-    box-shadow 0.12s;
+    border-color var(--motion),
+    box-shadow var(--motion);
 }
 
-.composer:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-bg);
+.field:focus-within {
+  border-color: var(--color-ink);
+  box-shadow: var(--focus-ring);
 }
 
 .input {
   flex: 1;
-  min-height: 36px;
+  min-height: 44px;
   max-height: 160px;
-  padding: 8px 0;
+  padding: 12px 0;
   border: none;
   outline: none;
   background: transparent;
@@ -37,17 +43,23 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: none;
-  border-radius: 8px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  transition: opacity 0.12s;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  transition:
+    background-color var(--motion),
+    opacity var(--motion);
+}
+
+.send:hover:not(:disabled) {
+  background: var(--color-accent-hover);
 }
 
 .send:disabled {
-  opacity: 0.35;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 

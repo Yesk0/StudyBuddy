@@ -9,8 +9,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 60px;
-  padding: 10px 16px;
+  min-height: 72px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -29,8 +29,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 500;
   color: var(--color-text);
 }
 
@@ -43,14 +43,13 @@
   white-space: nowrap;
 }
 
-.courses {
-  flex-shrink: 1;
-  justify-content: flex-end;
-  max-width: 40%;
+.shared {
+  font-weight: 600;
+  color: var(--color-success);
 }
 
 .session {
-  width: min(460px, 100%);
+  width: min(360px, 100%);
 }
 
 .bottom {
@@ -58,16 +57,10 @@
   flex-direction: column;
   gap: 12px;
   max-height: 75%;
-  padding: 12px 16px 16px;
+  padding: 14px 16px;
   overflow-y: auto;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
-}
-
-@media (max-width: 1100px) {
-  .courses {
-    display: none;
-  }
 }
 
 @media (max-width: 1080px) {

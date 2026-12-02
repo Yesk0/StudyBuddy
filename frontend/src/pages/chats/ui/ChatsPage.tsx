@@ -1,5 +1,6 @@
 import { MessageCircle } from 'lucide-react'
 import { useParams } from 'react-router'
+import { useConnections } from '@/entities/connection'
 import { cx } from '@/shared/lib'
 import { EmptyState } from '@/shared/ui'
 import { ChatList } from '@/widgets/chat-list'
@@ -9,6 +10,7 @@ import styles from './ChatsPage.module.css'
 export function ChatsPage() {
   const { connectionId } = useParams()
   const activeId = connectionId ? Number(connectionId) : null
+  const { data: connections } = useConnections()
 
   return (
     <section
@@ -16,10 +18,15 @@ export function ChatsPage() {
       data-fill-height
     >
       <aside className={styles.sidebar}>
-        <h1 className={styles.sidebarTitle}>Chats</h1>
-        <div className={styles.sidebarList}>
-          <ChatList />
+        <div className={styles.sidebarHead}>
+          <h1 className={styles.sidebarTitle}>Chats</h1>
+          {connections && connections.length > 0 && (
+            <span className={styles.count}>
+              {connections.length} {connections.length === 1 ? 'partner' : 'partners'}
+            </span>
+          )}
         </div>
+        <ChatList />
       </aside>
       <div className={styles.content}>
         {activeId ? (

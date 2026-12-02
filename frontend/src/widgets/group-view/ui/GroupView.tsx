@@ -37,6 +37,7 @@ function GroupChat({ group, viewerId }: { group: GroupDetail; viewerId: number }
         emptyText="Say hi to your group and pick a time to meet."
         renderSession={(message, mine) => (
           <SessionCard
+            layout="message"
             className={styles.session}
             session={message.session!}
             eyebrow={mine ? 'You scheduled a session' : `${nameOf(message.sender_id)} scheduled a session`}

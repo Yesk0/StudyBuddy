@@ -1,4 +1,4 @@
-import { SendHorizontal } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Thread } from '@/entities/connection'
 import { errorMessage } from '@/shared/api'
@@ -34,23 +34,25 @@ export function MessageComposer({ thread }: { thread: Thread }) {
   return (
     <form onSubmit={handleSubmit}>
       <div className={styles.composer}>
-        <textarea
-          className={styles.input}
-          aria-label="Message"
-          placeholder="Write a message…"
-          rows={Math.min(5, body.split('\n').length)}
-          maxLength={MAX_LENGTH}
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
+        <div className={styles.field}>
+          <textarea
+            className={styles.input}
+            aria-label="Message"
+            placeholder="Write a message…"
+            rows={Math.min(5, body.split('\n').length)}
+            maxLength={MAX_LENGTH}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+        </div>
         <button
           type="submit"
           className={styles.send}
           aria-label="Send"
           disabled={!body.trim() || send.isPending}
         >
-          <SendHorizontal size={19} aria-hidden="true" />
+          <ArrowRight size={19} aria-hidden="true" />
         </button>
       </div>
       {send.isError && (

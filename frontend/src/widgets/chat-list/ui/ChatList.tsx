@@ -1,11 +1,13 @@
-import { MessageCircle } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { MessageCircle, Users } from 'lucide-react'
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router'
 import { useConnections, type Connection } from '@/entities/connection'
+import { useGroups } from '@/entities/group'
 import { useViewer } from '@/entities/viewer'
 import { errorMessage } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { cx, formatShortTimestamp } from '@/shared/lib'
-import { Alert, Avatar, ButtonLink, EmptyState, PageLoader } from '@/shared/ui'
+import { Alert, Avatar, ButtonLink, EmptyState, PageLoader, Segmented } from '@/shared/ui'
 import styles from './ChatList.module.css'
 
 function preview(connection: Connection, viewerId: number | undefined): string {
@@ -16,7 +18,7 @@ function preview(connection: Connection, viewerId: number | undefined): string {
   return `${prefix}${message.body}`
 }
 
-export function ChatList() {
+function PartnerChats() {
   const { data: viewer } = useViewer()
   const { data: connections, isPending, isError, error } = useConnections()
 
@@ -24,16 +26,19 @@ export function ChatList() {
   if (isError) return <Alert tone="error">{errorMessage(error)}</Alert>
   if (connections.length === 0) {
     return (
-      <EmptyState
-        icon={MessageCircle}
-        title="No chats yet"
-        text="A chat opens when a study request is accepted."
-        action={
-          <ButtonLink to={ROUTES.matches} variant="secondary" size="sm">
-            Find study partners
-          </ButtonLink>
-        }
-      />
+      <div className={styles.empty}>
+        <EmptyState
+          compact
+          icon={MessageCircle}
+          title="No chats yet"
+          text="A chat opens when a study request is accepted."
+          action={
+            <ButtonLink to={ROUTES.matches} size="sm">
+              Find partners
+            </ButtonLink>
+          }
+        />
+      </div>
     )
   }
 
@@ -45,11 +50,7 @@ export function ChatList() {
           to={ROUTES.chat(connection.id)}
           className={({ isActive }) => cx(styles.item, isActive && styles.active)}
         >
-          <Avatar
-            name={connection.partner.full_name}
-            size={38}
-            bot={connection.partner.is_bot}
-          />
+          <Avatar name={connection.partner.full_name} size={44} bot={connection.partner.is_bot} />
           <div className={styles.body}>
             <div className={styles.top}>
               <span className={styles.name}>{connection.partner.full_name}</span>
@@ -62,5 +63,71 @@ export function ChatList() {
         </NavLink>
       ))}
     </nav>
+  )
+}
+
+/** Group chats live on the group page; this tab is a shortcut to them. */
+function GroupChats() {
+  const { data: groups, isPending, isError, error } = useGroups('mine')
+
+  if (isPending) return <PageLoader />
+  if (isError) return <Alert tone="error">{errorMessage(error)}</Alert>
+  if (groups.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <EmptyState
+          compact
+          icon={Users}
+          title="No group chats"
+          text="Every study group has its own chat."
+          action={
+            <ButtonLink to={ROUTES.groups} size="sm">
+              Browse groups
+            </ButtonLink>
+          }
+        />
+      </div>
+    )
+  }
+
+  return (
+    <nav className={styles.list} aria-label="Group chats">
+      {groups.map((group) => (
+        <Link key={group.id} to={ROUTES.group(group.id)} className={styles.item}>
+          <span className={styles.groupIcon} aria-hidden="true">
+            <Users size={19} />
+          </span>
+          <div className={styles.body}>
+            <div className={styles.top}>
+              <span className={styles.name}>{group.name}</span>
+            </div>
+            <p className={styles.preview}>
+              {group.course} · {group.member_count} of {group.max_members} members
+            </p>
+          </div>
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+export function ChatList() {
+  const [tab, setTab] = useState<'partners' | 'groups'>('partners')
+  return (
+    <>
+      <div className={styles.tabs}>
+        <Segmented
+          label="Chat type"
+          className={styles.segmented}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'partners', label: 'Partners' },
+            { value: 'groups', label: 'Groups' },
+          ]}
+        />
+      </div>
+      <div className={styles.scroll}>{tab === 'partners' ? <PartnerChats /> : <GroupChats />}</div>
+    </>
   )
 }
