@@ -47,7 +47,7 @@ def chat_reply(persona: Persona, text: str, seed: int) -> str:
     if _SCHEDULE.search(text):
         days = ", ".join(day.title() for day in persona.study_days)
         return (
-            f"I'm usually free on {days}. Use “Propose session” above the chat "
+            f"I'm usually free on {days}. Use “Plan session” above the chat "
             "and pick a time that works for you."
         )
     if _HELP.search(text):
