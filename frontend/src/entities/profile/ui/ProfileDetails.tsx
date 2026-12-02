@@ -12,10 +12,16 @@ import {
 import type { ReactNode } from 'react'
 import { Avatar, Tag, TagList } from '@/shared/ui'
 import { studyDayLabel, studyFormatLabel, studyTimesLabel, yearLabel } from '../model/constants'
-import type { Profile } from '../model/types'
+import type { Profile, PublicProfile } from '../model/types'
 import styles from './ProfileDetails.module.css'
 
-export function ProfileDetails({ profile, actions }: { profile: Profile; actions?: ReactNode }) {
+type ProfileDetailsProps = {
+  /** The student's own profile (with email) or another student's public one. */
+  profile: Profile | PublicProfile
+  actions?: ReactNode
+}
+
+export function ProfileDetails({ profile, actions }: ProfileDetailsProps) {
   return (
     <>
       <div className={styles.head}>
@@ -24,7 +30,13 @@ export function ProfileDetails({ profile, actions }: { profile: Profile; actions
         </span>
         <div className={styles.identity}>
           <h2 className={styles.name}>{profile.full_name}</h2>
-          <p className={styles.email}>{profile.email}</p>
+          {'email' in profile ? (
+            <p className={styles.email}>{profile.email}</p>
+          ) : (
+            <p className={styles.email}>
+              {yearLabel(profile.year_of_study)} · {profile.major}
+            </p>
+          )}
         </div>
         {actions}
       </div>

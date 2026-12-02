@@ -1,4 +1,6 @@
+import { UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import {
   STUDY_DAY_OPTIONS,
   studyFormatLabel,
@@ -21,10 +23,18 @@ type MatchCardProps = {
   below?: ReactNode
   /** Light up the score even below the strong-match threshold (the best match of the list). */
   highlight?: boolean
+  /** Address of the student's profile page. */
+  profileTo?: string
 }
 
 /** Answers "why this person?" in one glance: score, shared courses and overlapping days. */
-export function MatchCard({ match, actions, below, highlight = false }: MatchCardProps) {
+export function MatchCard({
+  match,
+  actions,
+  below,
+  highlight = false,
+  profileTo,
+}: MatchCardProps) {
   const strong = highlight || match.score >= STRONG_MATCH
   return (
     <article className={styles.card}>
@@ -77,7 +87,21 @@ export function MatchCard({ match, actions, below, highlight = false }: MatchCar
         </span>
       </div>
 
-      {actions && <div className={styles.actions}>{actions}</div>}
+      {(actions || profileTo) && (
+        <div className={styles.actions}>
+          {actions}
+          {profileTo && (
+            <Link
+              to={profileTo}
+              className={styles.profileLink}
+              aria-label={`View ${match.full_name}'s profile`}
+              title="View profile"
+            >
+              <UserRound size={18} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
       {below && <div className={styles.below}>{below}</div>}
     </article>
   )

@@ -1,0 +1,17 @@
+.back {
+  margin: -8px 0 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.form {
+  width: 100%;
+}

@@ -17,4 +17,5 @@ export const ROUTES = {
   sessions: '/sessions',
   profile: '/profile',
   profileEdit: '/profile/edit',
+  student: (userId: number | string) => `/students/${userId}`,
 } as const

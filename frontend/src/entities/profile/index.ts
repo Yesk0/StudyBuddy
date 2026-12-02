@@ -13,13 +13,14 @@ export {
   YEAR_OPTIONS,
   yearLabel,
 } from './model/constants'
-export { profileKeys, useMyProfile } from './model/queries'
+export { profileKeys, useMyProfile, useStudentProfile } from './model/queries'
 export { ProfileDetails } from './ui/ProfileDetails'
 export type {
   Profile,
   ProfileDraft,
   ProfileDto,
   ProfileSummary,
+  PublicProfile,
   StudyDay,
   StudyFormat,
   StudyTime,

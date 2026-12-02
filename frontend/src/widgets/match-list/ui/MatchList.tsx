@@ -192,6 +192,7 @@ export function MatchList({ query = '' }: { query?: string }) {
               key={match.user_id}
               match={match}
               highlight={index === 0 && !narrowed}
+              profileTo={ROUTES.student(match.user_id)}
               actions={
                 <MatchActions
                   match={match}

@@ -9,6 +9,7 @@ import { ProfilePage } from '@/pages/profile'
 import { ProfileEditPage, ProfileSetupPage } from '@/pages/profile-setup'
 import { RequestsPage } from '@/pages/requests'
 import { SessionsPage } from '@/pages/sessions'
+import { StudentPage } from '@/pages/student'
 import { VerifyEmailPage } from '@/pages/verify-email'
 import { ROUTES } from '@/shared/config'
 import { AppLayout } from './AppLayout'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
                   { path: `${ROUTES.forum}/:postId`, element: <ForumPostPage /> },
                   { path: ROUTES.sessions, element: <SessionsPage /> },
                   { path: ROUTES.profile, element: <ProfilePage /> },
+                  { path: '/students/:userId', element: <StudentPage /> },
                 ],
               },
             ],

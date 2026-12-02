@@ -41,6 +41,16 @@ export type ProfileSummary = {
   major: string
 }
 
+/** Another student's profile: everything but the email address. */
+export type PublicProfile = ProfileSummary & {
+  courses: string[]
+  study_format: StudyFormat
+  study_days: StudyDay[]
+  study_times: StudyTime[]
+  about: string
+  study_style: string
+}
+
 export type Profile = ProfileSummary & {
   email: string
   courses: string[]
