@@ -11,7 +11,7 @@ import { SessionActions } from '@/features/respond-to-session'
 import { MessageComposer } from '@/features/send-message'
 import { errorMessage } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { Alert, Avatar, BackButton, BotBadge, Button, PageLoader } from '@/shared/ui'
+import { Alert, Avatar, BackButton, Button, PageLoader } from '@/shared/ui'
 import styles from './ChatWindow.module.css'
 
 export function ChatWindow({ connectionId }: { connectionId: number }) {
@@ -35,11 +35,10 @@ export function ChatWindow({ connectionId }: { connectionId: number }) {
         <span className={styles.back}>
           <BackButton label="Chats" onClick={() => navigate(ROUTES.chats)} />
         </span>
-        <Avatar name={partner.full_name} size={42} bot={partner.is_bot} />
+        <Avatar name={partner.full_name} size={42} />
         <div className={styles.identity}>
           <h2 className={styles.name}>
             {partner.full_name}
-            {partner.is_bot && <BotBadge />}
           </h2>
           <p className={styles.meta}>
             {sharedCourses.length > 0 ? (

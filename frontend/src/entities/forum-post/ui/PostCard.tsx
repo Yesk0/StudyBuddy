@@ -2,7 +2,7 @@ import { MessageCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx, formatFromNow, useNow } from '@/shared/lib'
-import { Avatar, BotBadge, Tag } from '@/shared/ui'
+import { Avatar, Tag } from '@/shared/ui'
 import type { ForumPost } from '../model/types'
 import styles from './PostCard.module.css'
 
@@ -25,7 +25,6 @@ export function PostCard({ post, to, actions }: PostCardProps) {
       <header className={styles.head}>
         <Avatar name={post.author.full_name} size={32} />
         <span className={styles.author}>{post.author.full_name}</span>
-        {post.author.is_bot && <BotBadge />}
         <time className={styles.time} dateTime={post.created_at}>
           · {formatFromNow(post.created_at, now)}
         </time>

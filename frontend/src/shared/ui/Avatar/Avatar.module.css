@@ -42,17 +42,3 @@
   background: #cbef4a;
   color: #15171a;
 }
-
-.bot {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: var(--color-on-ink);
-}

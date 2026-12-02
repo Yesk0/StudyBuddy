@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { yearLabel, type ProfileSummary } from '@/entities/profile/@x/student'
 import { formatShortTimestamp } from '@/shared/lib'
-import { Avatar, BotBadge, Tag, type TagTone } from '@/shared/ui'
+import { Avatar, Tag, type TagTone } from '@/shared/ui'
 import type { RequestStatus, StudyRequest } from '../model/types'
 import styles from './RequestCard.module.css'
 
@@ -23,11 +23,10 @@ export function RequestCard({ request, student, actions }: RequestCardProps) {
 
   return (
     <article className={styles.card}>
-      <Avatar name={student.full_name} size={40} bot={student.is_bot} />
+      <Avatar name={student.full_name} size={40} />
       <div className={styles.main}>
         <div className={styles.head}>
           <span className={styles.name}>{student.full_name}</span>
-          {student.is_bot && <BotBadge />}
           {status && <Tag tone={status.tone}>{status.label}</Tag>}
         </div>
         <p className={styles.meta}>

@@ -17,7 +17,7 @@ export function GroupSeats({ group, dark = false }: { group: Group; dark?: boole
       aria-label={`${group.member_count} of ${group.max_members} members`}
     >
       <span title={`Organiser: ${group.owner.full_name}`}>
-        <Avatar name={group.owner.full_name} size={40} bot={group.owner.is_bot} />
+        <Avatar name={group.owner.full_name} size={40} />
       </span>
       {Array.from({ length: others }, (_, index) => (
         <span key={`m${index}`} className={styles.member} aria-hidden="true">

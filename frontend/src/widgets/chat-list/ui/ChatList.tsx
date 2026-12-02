@@ -50,7 +50,7 @@ function PartnerChats() {
           to={ROUTES.chat(connection.id)}
           className={({ isActive }) => cx(styles.item, isActive && styles.active)}
         >
-          <Avatar name={connection.partner.full_name} size={44} bot={connection.partner.is_bot} />
+          <Avatar name={connection.partner.full_name} size={44} />
           <div className={styles.body}>
             <div className={styles.top}>
               <span className={styles.name}>{connection.partner.full_name}</span>

@@ -13,7 +13,6 @@ import { formatShortTimestamp } from '@/shared/lib'
 import {
   Alert,
   Avatar,
-  BotBadge,
   Button,
   ButtonLink,
   PageLoader,
@@ -98,14 +97,13 @@ export function ForumPostView({ postId }: { postId: number }) {
         <ul className={styles.comments}>
           {post.comments.map((comment) => (
             <li key={comment.id} className={styles.comment}>
-              <Avatar name={comment.author.full_name} size={34} bot={comment.author.is_bot} />
+              <Avatar name={comment.author.full_name} size={34} />
               <div className={styles.commentMain}>
                 <div className={styles.commentHead}>
                   <span className={styles.commentAuthor}>
                     {comment.author.full_name}
                     {comment.is_mine && <span className={styles.you}> (you)</span>}
                   </span>
-                  {comment.author.is_bot && <BotBadge />}
                   <time className={styles.commentTime} dateTime={comment.created_at}>
                     {formatShortTimestamp(comment.created_at)}
                   </time>

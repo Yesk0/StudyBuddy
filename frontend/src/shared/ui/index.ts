@@ -1,5 +1,4 @@
 export { Avatar } from './Avatar/Avatar'
-export { BotBadge } from './BotBadge/BotBadge'
 export { BackButton, Button, ButtonLink, ForwardLink } from './Button/Button'
 export { ConfirmButton } from './Button/ConfirmButton'
 export { CodeField } from './CodeField/CodeField'
