@@ -12,6 +12,10 @@ class PostCreate(BaseModel):
     course: str | None = Field(default=None, max_length=120)
 
 
+# Editing takes the same fields as creating.
+PostUpdate = PostCreate
+
+
 class CommentCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 

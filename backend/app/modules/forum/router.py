@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query, status
 from app.core.database import DbSession
 from app.modules.auth.dependencies import VerifiedUser
 from app.modules.forum import service
-from app.modules.forum.schemas import CommentCreate, PostCreate, PostDetail, PostRead
+from app.modules.forum.schemas import CommentCreate, PostCreate, PostDetail, PostRead, PostUpdate
 
 router = APIRouter(prefix="/forum", tags=["forum"])
 
@@ -30,6 +30,13 @@ async def create_post(data: PostCreate, user: VerifiedUser, session: DbSession) 
 @router.get("/posts/{post_id}", response_model=PostDetail)
 async def get_post(post_id: int, user: VerifiedUser, session: DbSession) -> PostDetail:
     return await service.get_post(session, user, post_id)
+
+
+@router.put("/posts/{post_id}", response_model=PostDetail)
+async def update_post(
+    post_id: int, data: PostUpdate, user: VerifiedUser, session: DbSession
+) -> PostDetail:
+    return await service.update_post(session, user, post_id, data)
 
 
 @router.delete("/posts/{post_id}", status_code=status.HTTP_204_NO_CONTENT)

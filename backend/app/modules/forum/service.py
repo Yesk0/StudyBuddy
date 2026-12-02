@@ -4,7 +4,7 @@ from app.common.exceptions import ForbiddenError, NotFoundError
 from app.core.realtime import manager
 from app.modules.forum import repository
 from app.modules.forum.models import ForumComment, ForumPost
-from app.modules.forum.schemas import CommentRead, PostCreate, PostDetail, PostRead
+from app.modules.forum.schemas import CommentRead, PostCreate, PostDetail, PostRead, PostUpdate
 from app.modules.profiles.service import (
     course_names,
     find_course_id,
@@ -91,13 +91,31 @@ async def get_post(session: AsyncSession, user: User, post_id: int) -> PostDetai
 
 async def create_post(session: AsyncSession, user: User, data: PostCreate) -> PostDetail:
     await require_profile(session, user.id)
-    course_id = None
-    if data.course:
-        [course] = await get_or_create_courses(session, [data.course])
-        course_id = course.id
+    course_id = await _course_id(session, data.course)
     post = ForumPost(author_id=user.id, course_id=course_id, title=data.title, body=data.body)
     await repository.add(session, post)
     await session.commit()
+    return await get_post(session, user, post.id)
+
+
+async def _course_id(session: AsyncSession, name: str | None) -> int | None:
+    if not name:
+        return None
+    [course] = await get_or_create_courses(session, [name])
+    return course.id
+
+
+async def update_post(
+    session: AsyncSession, user: User, post_id: int, data: PostUpdate
+) -> PostDetail:
+    post = await _get_post(session, post_id)
+    if post.author_id != user.id:
+        raise ForbiddenError("You can only edit your own posts")
+    post.course_id = await _course_id(session, data.course)
+    post.title = data.title
+    post.body = data.body
+    await session.commit()
+    await _notify_discussion(session, post)
     return await get_post(session, user, post.id)
 
 
