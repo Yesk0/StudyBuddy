@@ -7,14 +7,17 @@ In universities like KBTU, students can have the same courses but may not know e
 ## Main Features
 
 * Registration with a university email confirmed by a 6-digit code
+* Personal dashboard: first steps, upcoming sessions, suggested partners, requests, groups and chats
 * Student profile: courses, study days and preferred format
 * Find students with the same courses, ranked by courses, days and format
 * Send and accept study requests
 * Real-time chat with matched students, with full message history
-* Study sessions planned in the chat, with email reminders 24 hours before and calendar (.ics) export
+* Study sessions: personal ones for yourself, or planned in a chat or a group; edit, cancel or delete
+  them, get an email reminder 24 hours before and export them to a calendar (.ics)
 * Study groups of 3–4 students per course: join requests, group chat and group sessions
-* Forum for posts like "Looking for someone to prepare for the Database midterm", with comments
-* Light and dark theme, sidebar navigation on desktop and a bottom tab bar on phones
+* Forum for posts like "Looking for someone to prepare for the Database midterm": write, edit and
+  delete posts, comment
+* Light and dark theme; tabs at the top on desktop and a bottom tab bar on phones
 * Pop-up notifications for new requests, accepted requests and messages
 * Demo students (bots), so the app is never empty: they accept requests, reply in chats, accept
   sessions and group join requests, comment on forum posts and invite new students
@@ -72,6 +75,12 @@ Open http://localhost:5173. Vite proxies `/api` (including the WebSocket) to the
 app) with profiles, 4 study groups and 4 forum posts. They answer within a few seconds, and a new
 student gets an invitation from the best-matching bot about 10 seconds after finishing the profile.
 Nobody can sign in as a bot. Set `BOTS_ENABLED=false` to turn them off.
+
+**Working alone.** Everything that does not need another person works for a single student, with
+or without bots: the dashboard, the profile, personal study sessions (with reminders and calendar
+export), creating a group and writing in its chat, and forum posts and comments. Pages that need
+other students (matches, requests, chats) show what to do next instead, such as copying an invite
+link.
 
 Copy `backend/.env.example` to `backend/.env`; it points email at Mailpit
 (http://localhost:8025). Without `SMTP_HOST` the verification codes are printed to the backend log
@@ -133,15 +142,16 @@ Things to know about the free plans:
 | Layer | Contents |
 | --- | --- |
 | `app` | providers, routing and guards, WebSocket event handling, global styles and themes |
-| `pages` | auth, email verification, onboarding / edit profile, matches, requests, chats, groups, forum, sessions, profile |
-| `widgets` | header, profile wizard, match list, request list, chat list and window, group list and page, forum feed and post, session list, reminder banner |
-| `features` | sign in / sign up, verify email, log out, theme toggle, profile wizard steps, send / answer a request, send a message, propose / answer a session, add to calendar, create / join / manage a group, write / comment / delete forum posts |
+| `pages` | auth, email verification, onboarding / edit profile, dashboard, matches, requests, chats, groups, forum, sessions, profile |
+| `widgets` | top navigation and tab bar, onboarding header, dashboard, profile wizard, match list, request list, chat list and window, group list and page, forum feed and post, session list, reminder banner |
+| `features` | sign in / sign up, verify email, log out, theme toggle, profile wizard steps, invite classmates, send / answer a request, send a message, plan / edit / delete / answer a session, add to calendar, create / join / manage a group, write / edit / comment / delete forum posts |
 | `entities` | viewer, profile, course, match, study request, connection (chat messages), study session, group, forum post |
 | `shared` | HTTP and WebSocket clients, UI kit, date and theme helpers, routes |
 
-The UI uses CSS Modules with design tokens in `app/styles/index.css` (light and dark palettes),
-[lucide-react](https://lucide.dev) icons, [Motion](https://motion.dev) animations and
-[Sonner](https://sonner.emilkowal.ski) notifications.
+The UI uses CSS Modules with design tokens in `app/styles/index.css`: calm neutrals with one blue
+accent, the Geist typeface, thin borders instead of shadows, and matching light and dark palettes.
+Icons come from [lucide-react](https://lucide.dev), small transitions from
+[Motion](https://motion.dev) and notifications from [Sonner](https://sonner.emilkowal.ski).
 
 Server data is cached with TanStack Query; WebSocket events invalidate or update that cache.
 
