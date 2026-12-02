@@ -10,6 +10,9 @@ services:
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /api/health
     envVars:
+      # Refuses to start with a default secret key or without a way to deliver email.
+      - key: APP_ENV
+        value: production
       # Neon connection string (direct, not the "-pooler" host).
       - key: DATABASE_URL
         sync: false
@@ -20,8 +23,14 @@ services:
         sync: false
       - key: APP_URL
         sync: false
-      # Free Render services cannot use the usual SMTP ports, so emails go to the service log.
+      # Free Render services block SMTP ports, so emails go through the Resend HTTP API.
+      # Create a key at https://resend.com and verify the domain used in SMTP_FROM.
       - key: EMAIL_BACKEND
-        value: console
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      # Sender address on the domain verified in Resend, e.g. StudyBuddy <no-reply@your.domain>
+      - key: SMTP_FROM
+        sync: false
       - key: ALLOWED_EMAIL_DOMAINS
         value: ""
