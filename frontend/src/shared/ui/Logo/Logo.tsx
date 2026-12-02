@@ -1,24 +1,41 @@
+import { cx } from '../../lib/cx'
+import mark from './logo-mark.svg'
 import styles from './Logo.module.css'
 
-/** The StudyBuddy mark: a rounded "D" (a desk, a page) with a dot for the buddy. */
-export function Logo({ size = 28 }: { size?: number }) {
+type LogoProps = {
+  size?: number
+  /** "lime" puts an ink cap on a lime tile, used on dark surfaces. */
+  tone?: 'ink' | 'lime'
+}
+
+/** The StudyBuddy mark: a graduation cap on a rounded tile. */
+export function Logo({ size = 34, tone = 'ink' }: LogoProps) {
+  const icon = Math.round(size * 0.53)
   return (
-    <svg
-      className={styles.logo}
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      fill="none"
+    <span
+      className={cx(styles.tile, tone === 'lime' && styles.lime)}
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.3) }}
       aria-hidden="true"
     >
-      <rect width="64" height="64" rx="14" fill="currentColor" />
-      <path
-        d="M18 22h18a10 10 0 0 1 0 20H18z"
-        stroke="var(--color-on-primary)"
-        strokeWidth="5"
-        strokeLinejoin="round"
+      <span
+        className={styles.icon}
+        style={{ width: icon, height: icon, maskImage: `url("${mark}")`, WebkitMaskImage: `url("${mark}")` }}
       />
-      <circle cx="44" cy="22" r="5" fill="var(--color-on-primary)" />
-    </svg>
+    </span>
+  )
+}
+
+/** Mark plus the "StudyBuddy" wordmark; `inverted` writes it in white for dark panels. */
+export function Brand({ size = 34, tone = 'ink', inverted = false }: LogoProps & { inverted?: boolean }) {
+  return (
+    <span className={styles.brand}>
+      <Logo size={size} tone={tone} />
+      <span
+        className={cx(styles.word, inverted && styles.inverted)}
+        style={{ fontSize: Math.round(size * 0.56) }}
+      >
+        StudyBuddy
+      </span>
+    </span>
   )
 }

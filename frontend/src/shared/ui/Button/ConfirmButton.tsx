@@ -5,6 +5,7 @@ type ConfirmButtonProps = {
   children: ReactNode
   confirmLabel?: string
   disabled?: boolean
+  size?: 'sm' | 'md'
   onConfirm: () => void
 }
 
@@ -13,13 +14,14 @@ export function ConfirmButton({
   children,
   confirmLabel = 'Yes, do it',
   disabled,
+  size = 'sm',
   onConfirm,
 }: ConfirmButtonProps) {
   const [asking, setAsking] = useState(false)
 
   if (!asking) {
     return (
-      <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setAsking(true)}>
+      <Button size={size} variant="ghost" disabled={disabled} onClick={() => setAsking(true)}>
         {children}
       </Button>
     )
@@ -27,7 +29,7 @@ export function ConfirmButton({
   return (
     <>
       <Button
-        size="sm"
+        size={size}
         variant="danger"
         disabled={disabled}
         onClick={() => {
@@ -37,7 +39,7 @@ export function ConfirmButton({
       >
         {confirmLabel}
       </Button>
-      <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>
+      <Button size={size} variant="ghost" onClick={() => setAsking(false)}>
         Keep
       </Button>
     </>

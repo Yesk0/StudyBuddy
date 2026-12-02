@@ -1,4 +1,41 @@
-.logo {
+.tile {
+  display: inline-grid;
   flex-shrink: 0;
-  color: var(--color-primary);
+  place-items: center;
+  background: #15171a;
+  color: #cbef4a;
+}
+
+.lime {
+  background: #cbef4a;
+  color: #15171a;
+}
+
+:global([data-theme='dark']) .tile:not(.lime) {
+  background: #cbef4a;
+  color: #15171a;
+}
+
+.icon {
+  display: block;
+  background: currentColor;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.inverted {
+  color: #ffffff;
 }

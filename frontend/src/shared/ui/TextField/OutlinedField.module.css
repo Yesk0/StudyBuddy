@@ -5,31 +5,31 @@
 }
 
 .title {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 18px;
   color: var(--color-text);
 }
 
 .box {
   position: relative;
-  height: 40px;
+  height: 48px;
   border: 1px solid var(--color-border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   transition:
-    border-color 0.12s,
-    box-shadow 0.12s;
+    border-color var(--motion),
+    box-shadow var(--motion);
 }
 
 .box:hover {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text-faint);
 }
 
 .box:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-bg);
+  border-color: var(--color-ink);
+  box-shadow: var(--focus-ring);
 }
 
 .legend {
@@ -39,17 +39,17 @@
 .control {
   width: 100%;
   height: 100%;
-  padding: 0 12px;
+  padding: 0 14px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   outline: none;
   background: transparent;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text);
 }
 
 .control::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-faint);
 }
 
 select.control {
@@ -72,12 +72,13 @@ select.control:invalid {
 textarea.control {
   display: block;
   min-height: 92px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   resize: vertical;
-  line-height: 21px;
+  line-height: 22px;
 }
 
 .readOnly {
+  border-color: var(--color-border);
   background: var(--color-surface-2);
 }
 
@@ -94,14 +95,14 @@ textarea.control {
 
 .supporting {
   margin-top: 6px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--color-text-muted);
 }
 
 .error .box,
 .error .box:focus-within {
-  border-color: var(--color-error);
+  border-color: var(--color-error-strong);
   box-shadow: 0 0 0 3px var(--color-error-bg);
 }
 

@@ -1,87 +1,120 @@
 /*
- * StudyBuddy design tokens.
- * One accent colour on calm neutrals; depth comes from borders, not shadows or gradients.
+ * StudyBuddy design tokens (Figma "Design system").
+ * Ink on warm paper with one electric lime accent. Lime is reserved for what matters:
+ * match scores, counters, the primary action in dark mode and "you're live" moments.
+ * 8px grid, radius 10 / 12 / 16 / 22, focus ring = 4px lime.
  */
 :root {
   --color-bg: #f6f6f3;
   --color-surface: #ffffff;
-  --color-surface-2: #f0f0ec;
-  --color-border: #e3e3dd;
-  --color-border-strong: #cfcfc7;
-  --color-text: #17181b;
-  --color-text-secondary: #3d3f45;
-  --color-text-muted: #6f7178;
-  --color-primary: #1f56e0;
-  --color-primary-hover: #1745bd;
+  --color-surface-2: #efefea;
+  --color-surface-3: #f3f3ef;
+  --color-border: #e2e2dc;
+  --color-border-strong: #d6d6cf;
+  --color-text: #15171a;
+  --color-text-secondary: #3a3e44;
+  --color-text-muted: #5e636b;
+  --color-text-faint: #8a8f96;
+
+  /* Ink: the one loud fill on each screen. */
+  --color-ink: #15171a;
+  --color-on-ink: #ffffff;
+  --color-primary: #15171a;
+  --color-primary-hover: #2b2e33;
   --color-on-primary: #ffffff;
-  --color-primary-bg: #ebf0fd;
-  --color-primary-border: #c9d6fa;
-  --color-selected-bg: #ebf0fd;
-  --color-selected-border: #1f56e0;
-  --color-outline: #cfcfc7;
-  --color-on-surface-variant: #6f7178;
-  --color-success: #13784a;
-  --color-success-bg: #e4f4ec;
-  --color-warning: #a35a00;
-  --color-warning-bg: #fcf0dc;
-  --color-error: #c8292f;
-  --color-error-bg: #fcecec;
-  --color-error-border: #f3c2c2;
+  --color-primary-bg: #efefea;
+  --color-primary-border: #d6d6cf;
+  --color-selected-bg: #efefea;
+  --color-selected-border: #15171a;
+
+  /* Lime accent. */
+  --color-accent: #cbef4a;
+  --color-accent-hover: #bce236;
+  --color-on-accent: #15171a;
+  --color-accent-soft: #f3f8db;
+  --color-accent-text: #15171a;
+
+  --color-outline: #d6d6cf;
+  --color-on-surface-variant: #5e636b;
+  --color-success: #1f7a4d;
+  --color-success-bg: #e6f3ec;
+  --color-warning: #8f4f06;
+  --color-warning-bg: #fdf1de;
+  --color-error: #a92e25;
+  --color-error-strong: #c0362c;
+  --color-error-bg: #fbe9e7;
+  --color-error-border: #f6d6d2;
   --color-sidebar: #ffffff;
-  --color-backdrop: rgb(23 24 27 / 0.4);
+  --color-backdrop: rgb(21 23 26 / 0.4);
+  --focus-ring: 0 0 0 4px rgb(203 239 74 / 0.7);
 
-  --shadow-sm: 0 1px 2px rgb(23 24 27 / 0.05);
-  --shadow-md: 0 8px 24px -12px rgb(23 24 27 / 0.18);
-  --shadow-popover: 0 12px 32px -8px rgb(23 24 27 / 0.22), 0 0 0 1px rgb(23 24 27 / 0.06);
+  --shadow-sm: 0 1px 1.5px rgb(21 23 26 / 0.12);
+  --shadow-md: 0 8px 12px rgb(21 23 26 / 0.18);
+  --shadow-popover: 0 12px 32px -8px rgb(21 23 26 / 0.22), 0 0 0 1px rgb(21 23 26 / 0.06);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
 
-  --font-sans: 'Geist', 'Inter', system-ui, 'Segoe UI', sans-serif;
-  --font-display: var(--font-sans);
-  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Grotesk', ui-monospace, monospace;
   --font-material: var(--font-sans);
 
-  --content-width: 1120px;
+  --content-width: 1100px;
+  --motion: 180ms ease-out;
 
   color-scheme: light;
   font-family: var(--font-sans);
-  font-feature-settings: 'ss01', 'cv11';
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Dark palette: chosen explicitly, or following the system when no choice was made. */
+/* Dark mode is designed, not inverted: lime becomes the primary there. */
 :root[data-theme='dark'] {
-  --color-bg: #0f1012;
-  --color-surface: #16171a;
-  --color-surface-2: #1e1f23;
-  --color-border: #2a2c31;
-  --color-border-strong: #3a3d44;
-  --color-text: #ededee;
-  --color-text-secondary: #c7c8cc;
-  --color-text-muted: #8d8f96;
-  --color-primary: #6d95ff;
-  --color-primary-hover: #8eabff;
-  --color-on-primary: #0b1020;
-  --color-primary-bg: #1a2340;
-  --color-primary-border: #2e3f73;
-  --color-selected-bg: #1a2340;
-  --color-selected-border: #6d95ff;
-  --color-outline: #3a3d44;
-  --color-on-surface-variant: #8d8f96;
-  --color-success: #5fd39a;
-  --color-success-bg: #12291d;
+  --color-bg: #0e0f11;
+  --color-surface: #17191c;
+  --color-surface-2: #202328;
+  --color-surface-3: #202328;
+  --color-border: #2a2d32;
+  --color-border-strong: #3a3e44;
+  --color-text: #f2f3f0;
+  --color-text-secondary: #c9ccd1;
+  --color-text-muted: #9ba1a9;
+  --color-text-faint: #6e737a;
+
+  --color-ink: #f2f3f0;
+  --color-on-ink: #15171a;
+  --color-primary: #cbef4a;
+  --color-primary-hover: #bce236;
+  --color-on-primary: #15171a;
+  --color-primary-bg: #202328;
+  --color-primary-border: #3a3e44;
+  --color-selected-bg: #202328;
+  --color-selected-border: #cbef4a;
+
+  --color-accent: #cbef4a;
+  --color-accent-hover: #bce236;
+  --color-on-accent: #15171a;
+  --color-accent-soft: #23281a;
+  --color-accent-text: #cbef4a;
+
+  --color-outline: #3a3e44;
+  --color-on-surface-variant: #9ba1a9;
+  --color-success: #5bd08f;
+  --color-success-bg: #15281d;
   --color-warning: #f0b45a;
   --color-warning-bg: #2e2312;
-  --color-error: #ff7a7f;
-  --color-error-bg: #33181a;
-  --color-error-border: #5e2a2d;
-  --color-sidebar: #16171a;
+  --color-error: #ff7a6e;
+  --color-error-strong: #ff7a6e;
+  --color-error-bg: #331a17;
+  --color-error-border: #5e2a25;
+  --color-sidebar: #131518;
   --color-backdrop: rgb(0 0 0 / 0.6);
+  --focus-ring: 0 0 0 4px rgb(203 239 74 / 0.35);
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 8px 24px -12px rgb(0 0 0 / 0.7);
@@ -117,7 +150,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 ul {
@@ -143,12 +177,14 @@ button {
 }
 
 ::selection {
-  background: var(--color-primary-border);
+  background: rgb(203 239 74 / 0.6);
+  color: #15171a;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 @media (prefers-reduced-motion: reduce) {

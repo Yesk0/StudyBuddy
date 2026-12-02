@@ -3,29 +3,56 @@
   display: inline-grid;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 50%;
-  background: hsl(var(--hue) 70% 93%);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: hsl(var(--hue) 55% 32%);
+  font-weight: 700;
+  letter-spacing: 0.01em;
   user-select: none;
 }
 
-:global([data-theme='dark']) .avatar {
-  background: hsl(var(--hue) 35% 22%);
-  color: hsl(var(--hue) 80% 82%);
+.blue {
+  background: #dce7ff;
+  color: #1b3a8a;
+}
+
+.peach {
+  background: #fde3d3;
+  color: #8a3a12;
+}
+
+.mint {
+  background: #ddf2e5;
+  color: #1f5b3a;
+}
+
+.lilac {
+  background: #f1e0f6;
+  color: #6a2a80;
+}
+
+.butter {
+  background: #fdf1c6;
+  color: #7a5a00;
+}
+
+.self {
+  background: #15171a;
+  color: #cbef4a;
+}
+
+:global([data-theme='dark']) .self {
+  background: #cbef4a;
+  color: #15171a;
 }
 
 .bot {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
+  right: -4px;
+  bottom: -4px;
   display: grid;
   place-items: center;
   width: 18px;
   height: 18px;
   border: 2px solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
 }

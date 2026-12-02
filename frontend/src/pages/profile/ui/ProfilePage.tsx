@@ -1,4 +1,4 @@
-import { Pencil, UserRound } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { ProfileDetails, useMyProfile } from '@/entities/profile'
 import { errorMessage } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
@@ -9,7 +9,6 @@ export function ProfilePage() {
 
   return (
     <Page
-      icon={UserRound}
       title="My profile"
       subtitle="This is what we use to find your study partners."
     >

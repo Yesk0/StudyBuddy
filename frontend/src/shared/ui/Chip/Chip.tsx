@@ -21,7 +21,14 @@ export function ChipGroup({ className, ...props }: HTMLAttributes<HTMLDivElement
   return <div className={cx(styles.group, className)} {...props} />
 }
 
-export type TagTone = 'neutral' | 'selected' | 'success' | 'warning' | 'primary' | 'muted'
+export type TagTone =
+  | 'neutral'
+  | 'selected'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'primary'
+  | 'muted'
 
 /** Non-interactive pill for statuses and lists of courses or days. */
 export function Tag({ tone = 'neutral', children }: { tone?: TagTone; children: ReactNode }) {

@@ -1,0 +1,38 @@
+.track {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+}
+
+.option {
+  flex: 1;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition:
+    background-color var(--motion),
+    color var(--motion);
+}
+
+.option:hover {
+  color: var(--color-text);
+}
+
+.on,
+.on:hover {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+
+:global([data-theme='dark']) .on {
+  background: var(--color-border-strong);
+}

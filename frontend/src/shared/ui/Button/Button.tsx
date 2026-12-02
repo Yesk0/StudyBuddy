@@ -4,8 +4,8 @@ import { Link } from 'react-router'
 import { cx } from '../../lib/cx'
 import styles from './Button.module.css'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type ButtonSize = 'lg' | 'md' | 'sm'
+type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger'
+type ButtonSize = 'xl' | 'lg' | 'md' | 'sm'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant

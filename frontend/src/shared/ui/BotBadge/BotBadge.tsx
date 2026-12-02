@@ -5,8 +5,8 @@ import styles from './BotBadge.module.css'
 export function BotBadge() {
   return (
     <span className={styles.badge} title="Demo student: answers automatically">
-      <Bot size={12} strokeWidth={2.4} aria-hidden="true" />
-      Demo bot
+      <Bot size={11} strokeWidth={2.4} aria-hidden="true" />
+      Demo
     </span>
   )
 }
