@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query
 from app.core.database import DbSession
 from app.modules.auth.dependencies import VerifiedUser
 from app.modules.profiles import service
-from app.modules.profiles.schemas import CourseRead, ProfileRead, ProfileUpdate
+from app.modules.profiles.schemas import CourseRead, ProfileRead, ProfileUpdate, PublicProfile
 
 router = APIRouter(tags=["profiles"])
 
@@ -20,6 +20,11 @@ async def update_my_profile(
     data: ProfileUpdate, user: VerifiedUser, session: DbSession
 ) -> ProfileRead:
     return await service.upsert_profile(session, user, data)
+
+
+@router.get("/profiles/{user_id}", response_model=PublicProfile)
+async def get_profile(user_id: int, user: VerifiedUser, session: DbSession) -> PublicProfile:
+    return await service.get_public_profile(session, user, user_id)
 
 
 @router.get("/courses", response_model=list[CourseRead])

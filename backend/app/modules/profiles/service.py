@@ -3,6 +3,7 @@ from collections.abc import Iterable, Sequence
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.exceptions import ConflictError, NotFoundError
+from app.core import hooks
 from app.modules.profiles import repository
 from app.modules.profiles.models import Course, Profile
 from app.modules.profiles.schemas import (
@@ -10,9 +11,10 @@ from app.modules.profiles.schemas import (
     ProfileRead,
     ProfileSummary,
     ProfileUpdate,
+    PublicProfile,
     course_slug,
 )
-from app.modules.users.models import User
+from app.modules.users.models import User, visible_to
 
 UNKNOWN_NAME = "StudyBuddy user"
 
@@ -55,9 +57,9 @@ async def list_profiles(session: AsyncSession, user_ids: Iterable[int]) -> dict[
 
 
 async def list_profiles_sharing_courses(
-    session: AsyncSession, course_ids: Iterable[int], exclude_user_id: int
+    session: AsyncSession, course_ids: Iterable[int], viewer_id: int
 ) -> Sequence[Profile]:
-    return await repository.list_sharing_courses(session, course_ids, exclude_user_id)
+    return await repository.list_sharing_courses(session, course_ids, viewer_id)
 
 
 async def has_profile(session: AsyncSession, user_id: int) -> bool:
@@ -129,7 +131,19 @@ async def upsert_profile(session: AsyncSession, user: User, data: ProfileUpdate)
 
     await session.commit()
     await session.refresh(profile, ["courses"])
-    return to_read(profile, user.email)
+    result = to_read(profile, user.email)
+    if not user.is_bot:
+        # E.g. personal study-partner candidates adapt to the new courses and days.
+        await hooks.profile_saved(session, user)
+    return result
+
+
+async def get_public_profile(session: AsyncSession, viewer: User, user_id: int) -> PublicProfile:
+    """Another student's profile as shown to `viewer` (no email)."""
+    profile = await repository.get(session, user_id)
+    if profile is None or not visible_to(profile.user, viewer.id):
+        raise NotFoundError("Student not found")
+    return PublicProfile(**to_read(profile, "").model_dump(exclude={"email"}))
 
 
 async def search_courses(session: AsyncSession, query: str, limit: int) -> list[CourseRead]:

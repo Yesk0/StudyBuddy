@@ -68,6 +68,17 @@ class ProfileRead(ProfileSummary):
     study_style: str
 
 
+class PublicProfile(ProfileSummary):
+    """What other students see: everything but the email address."""
+
+    courses: list[str]
+    study_format: StudyFormat
+    study_days: list[StudyDay]
+    study_times: list[StudyTime]
+    about: str
+    study_style: str
+
+
 class CourseRead(BaseModel):
     id: int
     name: str

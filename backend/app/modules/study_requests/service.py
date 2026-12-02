@@ -27,7 +27,7 @@ from app.modules.study_requests import repository
 from app.modules.study_requests.models import StudyRequest
 from app.modules.study_requests.schemas import RequestBox, StudyRequestCreate, StudyRequestRead
 from app.modules.users import repository as users
-from app.modules.users.models import User
+from app.modules.users.models import User, visible_to
 
 MAX_PENDING_OUTGOING = 20
 LIST_LIMIT = 100
@@ -71,7 +71,8 @@ async def _ensure_can_send(session: AsyncSession, sender: User, receiver_id: int
     await require_profile(session, sender.id)
     if receiver_id == sender.id:
         raise BadRequestError("You can't send a request to yourself")
-    if await get_profile(session, receiver_id) is None:
+    receiver = await get_profile(session, receiver_id)
+    if receiver is None or not visible_to(receiver.user, sender.id):
         raise NotFoundError("Student not found")
     # Two requests between the same students (even crossing ones) are checked one at a time.
     await users.lock(session, (sender.id, receiver_id))

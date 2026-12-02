@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.profiles.models import Course, Profile, profile_courses
+from app.modules.users.models import User
 
 
 async def get(session: AsyncSession, user_id: int) -> Profile | None:
@@ -18,13 +19,19 @@ async def list_by_user_ids(session: AsyncSession, user_ids: Iterable[int]) -> Se
 
 
 async def list_sharing_courses(
-    session: AsyncSession, course_ids: Iterable[int], exclude_user_id: int
+    session: AsyncSession, course_ids: Iterable[int], viewer_id: int
 ) -> Sequence[Profile]:
+    """Possible partners for the viewer: real students and the viewer's own candidates."""
     candidate_ids = select(profile_courses.c.profile_id).where(
         profile_courses.c.course_id.in_(set(course_ids)),
-        profile_courses.c.profile_id != exclude_user_id,
+        profile_courses.c.profile_id != viewer_id,
     )
-    return (await session.scalars(select(Profile).where(Profile.user_id.in_(candidate_ids)))).all()
+    partners = select(User.id).where((User.is_bot.is_(False)) | (User.bot_owner_id == viewer_id))
+    return (
+        await session.scalars(
+            select(Profile).where(Profile.user_id.in_(candidate_ids), Profile.user_id.in_(partners))
+        )
+    ).all()
 
 
 async def find_course_id(session: AsyncSession, slug: str) -> int | None:

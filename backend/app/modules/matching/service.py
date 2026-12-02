@@ -96,7 +96,7 @@ async def find_matches(
             return []
         target_ids = {course_id}
 
-    candidates = await list_profiles_sharing_courses(session, target_ids, exclude_user_id=user.id)
+    candidates = await list_profiles_sharing_courses(session, target_ids, viewer_id=user.id)
     relationships = await _relationships(session, user.id)
     matches = [
         _candidate(me, profile, relationships.get(profile.user_id, NO_RELATIONSHIP))
