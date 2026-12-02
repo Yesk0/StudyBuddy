@@ -22,8 +22,9 @@ class Settings(BaseSettings):
     secret_key: str = DEFAULT_SECRET_KEY
     access_token_expire_minutes: int = 60 * 24 * 7
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    # Comma-separated list, e.g. "kbtu.kz". Empty means any domain is accepted.
-    allowed_email_domains: str = ""
+    # Comma-separated list of exact email domains allowed to sign up. StudyBuddy is for KBTU
+    # students, so only @kbtu.kz by default; empty means any domain (local experiments only).
+    allowed_email_domains: str = "kbtu.kz"
     api_prefix: str = "/api"
     # Public address of the frontend, used for links in emails.
     app_url: str = "http://localhost:5173"

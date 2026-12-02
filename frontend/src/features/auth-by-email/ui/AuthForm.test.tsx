@@ -26,6 +26,19 @@ describe('AuthForm', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it.each(['ann@gmail.com', 'ann@outlook.com', 'ann@kbtu.kz.example.com'])(
+    'asks for a KBTU address instead of %s',
+    async (email) => {
+      const fetchMock = mockFetch(201, { access_token: 'token' })
+      renderWithProviders(<AuthForm mode="register" />)
+      await fillRegistration(email, 'password123', 'password123')
+      expect(
+        screen.getByText('StudyBuddy is for KBTU students: sign up with name@kbtu.kz'),
+      ).toBeInTheDocument()
+      expect(fetchMock).not.toHaveBeenCalled()
+    },
+  )
+
   it('stores the token after signing up', async () => {
     const fetchMock = mockFetch(201, { access_token: 'new-token', token_type: 'bearer' })
     renderWithProviders(<AuthForm mode="register" />)

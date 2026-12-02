@@ -1,4 +1,5 @@
-from app.core.config import settings
+import pytest
+
 from tests.conftest import profile_payload
 
 
@@ -30,16 +31,43 @@ def test_requires_token(client):
     assert client.get("/api/auth/me", headers={"Authorization": "Bearer junk"}).status_code == 401
 
 
-def test_allowed_email_domains(client, monkeypatch):
-    monkeypatch.setitem(settings.__dict__, "allowed_email_domain_list", ["kbtu.kz"])
-    rejected = client.post(
-        "/api/auth/register", json={"email": "ann@gmail.com", "password": "password123"}
+@pytest.mark.parametrize(
+    "email",
+    [
+        "student@gmail.com",
+        "student@outlook.com",
+        "student@yahoo.com",
+        "student@kbtu.kz.example.com",
+        "student@fake-kbtu.kz",
+        "student@sub.kbtu.kz",
+        "kbtu.kz@gmail.com",
+    ],
+)
+def test_only_kbtu_addresses_can_sign_up(client, email):
+    response = client.post("/api/auth/register", json={"email": email, "password": "password123"})
+    assert response.status_code == 422
+    assert "name@kbtu.kz" in response.json()["detail"]
+    assert (
+        client.post("/api/auth/login", json={"email": email, "password": "password123"}).status_code
+        == 401
     )
-    assert rejected.status_code == 422
-    accepted = client.post(
-        "/api/auth/register", json={"email": "ann@kbtu.kz", "password": "password123"}
-    )
-    assert accepted.status_code == 201
+
+
+@pytest.mark.parametrize("email", ["student@kbtu.kz", "Student.Name@KBTU.KZ", "s_nurlan@Kbtu.Kz"])
+def test_kbtu_addresses_sign_up_in_any_case(client, email):
+    response = client.post("/api/auth/register", json={"email": email, "password": "password123"})
+    assert response.status_code == 201, response.text
+    me = client.get(
+        "/api/auth/me", headers={"Authorization": f"Bearer {response.json()['access_token']}"}
+    ).json()
+    assert me["email"] == email.lower()
+    assert me["email_verified"] is False
+
+
+@pytest.mark.parametrize("email", ["not-an-email", "student@", "@kbtu.kz", "stu dent@kbtu.kz", ""])
+def test_malformed_addresses_are_rejected(client, email):
+    response = client.post("/api/auth/register", json={"email": email, "password": "password123"})
+    assert response.status_code == 422
 
 
 def test_profile_upsert_and_course_search(client, make_user):

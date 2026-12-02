@@ -44,12 +44,14 @@ def _normalize_email(email: str) -> str:
 
 
 def _check_domain(email: str) -> None:
+    """Exact domain match: student@kbtu.kz passes, student@kbtu.kz.example.com does not."""
     allowed = settings.allowed_email_domain_list
     if not allowed:
         return
     domain = email.rsplit("@", 1)[-1]
-    if not any(domain == item or domain.endswith(f".{item}") for item in allowed):
-        raise InvalidDataError(f"Use your university email ({', '.join(allowed)})")
+    if domain not in allowed:
+        examples = " or ".join(f"name@{item}" for item in allowed)
+        raise InvalidDataError(f"StudyBuddy is for KBTU students: sign up with {examples}")
 
 
 def _hash_code(user_id: int, code: str) -> str:
@@ -109,7 +111,8 @@ async def register(session: AsyncSession, data: Credentials) -> TokenResponse:
 
 async def login(session: AsyncSession, data: Credentials) -> TokenResponse:
     user = await users.get_by_email(session, _normalize_email(data.email))
-    if user is None or not verify_password(data.password, user.password_hash):
+    # Students run by the server have no password at all.
+    if user is None or user.is_bot or not verify_password(data.password, user.password_hash):
         raise UnauthorizedError("Invalid email or password")
     return TokenResponse(access_token=create_access_token(user.id))
 
@@ -164,4 +167,5 @@ async def user_from_token(session: AsyncSession, token: str) -> User | None:
     user_id = decode_access_token(token)
     if user_id is None:
         return None
-    return await users.get(session, user_id)
+    user = await users.get(session, user_id)
+    return None if user is None or user.is_bot else user

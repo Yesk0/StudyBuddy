@@ -32,5 +32,6 @@ services:
       # Sender address on the domain verified in Resend, e.g. StudyBuddy <no-reply@your.domain>
       - key: SMTP_FROM
         sync: false
+      # Only KBTU students can sign up.
       - key: ALLOWED_EMAIL_DOMAINS
-        value: ""
+        value: kbtu.kz

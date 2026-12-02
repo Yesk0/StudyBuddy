@@ -7,6 +7,18 @@ import { useAuthByEmail } from '../model/useAuthByEmail'
 import styles from './AuthForm.module.css'
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+/** StudyBuddy is for KBTU students; the server enforces the same rule. */
+const KBTU_DOMAIN = 'kbtu.kz'
+
+function emailError(email: string, mode: 'login' | 'register'): string | undefined {
+  const value = email.trim().toLowerCase()
+  if (!EMAIL_PATTERN.test(value)) return 'Enter a valid email'
+  if (mode === 'register' && value.split('@')[1] !== KBTU_DOMAIN) {
+    return `StudyBuddy is for KBTU students: sign up with name@${KBTU_DOMAIN}`
+  }
+  return undefined
+}
+
 const MIN_PASSWORD_LENGTH = 8
 
 type Errors = { email?: string; password?: string; confirm?: string }
@@ -40,7 +52,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   const handleSubmit = () => {
     const next: Errors = {}
-    if (!EMAIL_PATTERN.test(email.trim())) next.email = 'Enter a valid email'
+    const invalidEmail = emailError(email, mode)
+    if (invalidEmail) next.email = invalidEmail
     if (password.length < MIN_PASSWORD_LENGTH)
       next.password = `Use at least ${MIN_PASSWORD_LENGTH} characters`
     if (mode === 'register' && confirm !== password) next.confirm = 'Passwords do not match'
@@ -68,7 +81,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <TextField
           title="University email"
           type="email"
-          placeholder="name@university.edu"
+          placeholder="name@kbtu.kz"
           autoComplete="email"
           value={email}
           error={errors.email}

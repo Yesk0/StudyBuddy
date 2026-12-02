@@ -14,7 +14,7 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL or f"sqlite+aiosqlite:///{TEST_DB
 # TestClient and asyncio.run() use different event loops; pooled connections can't be shared.
 os.environ["DATABASE_NULL_POOL"] = "true"
 os.environ["APP_ENV"] = "development"
-os.environ["ALLOWED_EMAIL_DOMAINS"] = ""
+os.environ["ALLOWED_EMAIL_DOMAINS"] = "kbtu.kz"
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["REMINDERS_ENABLED"] = "false"
 os.environ["BOTS_ENABLED"] = "false"

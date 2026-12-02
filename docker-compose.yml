@@ -20,7 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://studybuddy:studybuddy@db:5432/studybuddy
       SECRET_KEY: ${SECRET_KEY:-dev-only-secret-key-change-me-in-production}
-      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-kbtu.kz}
       CORS_ORIGINS: http://localhost:8080
       APP_URL: http://localhost:8080
       # Emails go to Mailpit (http://localhost:8025). Point these at a real SMTP server in production.
