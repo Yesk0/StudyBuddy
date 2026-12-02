@@ -85,6 +85,39 @@ npm test
 npm run lint && npm run build
 ```
 
+## Deployment (free tier)
+
+| Part | Service |
+| --- | --- |
+| Frontend | Vercel |
+| Backend | Render (Docker) |
+| Database | Neon (PostgreSQL) |
+
+Push the repository to GitHub first; all three services deploy from it.
+
+1. **Neon** — create a project (region: Frankfurt). Copy the **direct** connection string, not the
+   `-pooler` one, e.g. `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`.
+   The backend converts it for its async driver by itself.
+2. **Render** — New → Blueprint → choose the repository. `render.yaml` creates the `studybuddy-api`
+   service. Fill in `DATABASE_URL` (from Neon); leave `CORS_ORIGINS` and `APP_URL` for step 4.
+   Migrations run on every start. Check `https://studybuddy-api.onrender.com/api/health`.
+3. **Vercel** — Add New → Project → the repository, **Root Directory: `frontend`** (Vite is
+   detected). Add the environment variable
+   `VITE_API_URL=https://studybuddy-api.onrender.com/api` and deploy.
+4. Back in Render, set `CORS_ORIGINS` and `APP_URL` to the Vercel address
+   (e.g. `https://studybuddy.vercel.app`) and save; the service restarts.
+
+Things to know about the free plans:
+
+- The Render service sleeps after 15 minutes without traffic; the first request then takes about a
+  minute. Open the site a minute before showing it.
+- Free Render services cannot send email over the usual SMTP ports, so emails are written to the
+  service log (`EMAIL_BACKEND=console`): Render → studybuddy-api → Logs shows each verification code.
+  For real emails use a provider that accepts SMTP on port 2525 (for example Brevo) and set
+  `EMAIL_BACKEND=smtp`, `SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
+  `SMTP_STARTTLS=true`.
+- Session reminders are sent only while the backend is awake.
+
 ## Architecture
 
 **Frontend:** React + TypeScript + Vite, organised with Feature-Sliced Design.
