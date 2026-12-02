@@ -30,26 +30,33 @@ export function JoinGroupPanel({ group }: { group: Group }) {
   if (request?.status === 'pending') {
     return (
       <>
-        <Tag tone="warning">Request sent</Tag>
         <Button
-          size="sm"
+          size="lg"
           variant="secondary"
+          className={styles.wide}
           disabled={cancel.isPending}
+          aria-label="Request sent. Cancel request"
           onClick={() => cancel.mutate(request.id)}
         >
-          Cancel request
+          <span className={styles.muted}>Request sent ·</span> Cancel
         </Button>
         {errorText}
       </>
     )
   }
-  if (request?.status === 'declined') return <Tag tone="muted">Request declined</Tag>
-  if (group.member_count >= group.max_members) return <Tag tone="muted">Group is full</Tag>
+  if (request?.status === 'declined') return <Tag tone="danger">Request declined</Tag>
+  if (group.member_count >= group.max_members) {
+    return (
+      <Button size="lg" className={styles.wide} disabled>
+        Group is full
+      </Button>
+    )
+  }
 
   if (!composing) {
     return (
-      <Button size="sm" onClick={() => setComposing(true)}>
-        Ask to join
+      <Button size="lg" className={styles.wide} onClick={() => setComposing(true)}>
+        Request to join
       </Button>
     )
   }

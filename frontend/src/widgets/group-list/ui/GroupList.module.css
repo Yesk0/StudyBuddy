@@ -1,13 +1,126 @@
-.section + .section {
-  margin-top: 32px;
+.mine {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 32px;
 }
 
-.filters {
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 24px;
+  padding: 26px 24px;
+  border-radius: var(--radius-xl);
+  background: #15171a;
+  color: #f2f3f0;
+}
+
+:global([data-theme='dark']) .banner {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.bannerText {
+  flex: 1;
+  min-width: 220px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cbef4a;
+}
+
+.bannerTitle {
+  margin-top: 6px;
+  font-size: 24px;
+  line-height: 30px;
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .bannerTitle {
+  color: var(--color-text);
+}
+
+.bannerMeta {
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgb(242 243 240 / 0.7);
+}
+
+.bannerAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  background: #cbef4a;
+  font-weight: 600;
+  color: #15171a;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion);
+}
+
+.bannerAction:hover {
+  background: #bce236;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
-.list {
+.title {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+  color: var(--color-text);
+}
+
+.filters {
+  margin-bottom: 20px;
+}
+
+.grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+
+.wide {
+  flex: 1;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  padding: 24px 20px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
+}
+
+.startTitle {
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--color-text);
+}
+
+.startText {
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-muted);
 }

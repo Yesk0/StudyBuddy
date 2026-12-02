@@ -18,4 +18,4 @@ export type {
   GroupScope,
   JoinRequestStatus,
 } from './model/types'
-export { GroupCard } from './ui/GroupCard'
+export { GroupCard, GroupSeats } from './ui/GroupCard'

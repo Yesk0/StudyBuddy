@@ -4,7 +4,16 @@
   gap: 12px;
   width: 100%;
   padding-top: 14px;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.wide {
+  flex: 1;
+}
+
+.muted {
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .actions {
