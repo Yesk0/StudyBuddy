@@ -9,14 +9,16 @@ type PostFormProps = {
   myCourses: string[]
   /** The post being edited; a new one is written without it. */
   post?: ForumPostDetail
+  /** Title typed in the quick composer before the form opened. */
+  initialTitle?: string
   onSaved: (post: ForumPostDetail) => void
   onCancel: () => void
 }
 
 type Errors = { title?: string; body?: string }
 
-export function PostForm({ myCourses, post, onSaved, onCancel }: PostFormProps) {
-  const [title, setTitle] = useState(post?.title ?? '')
+export function PostForm({ myCourses, post, initialTitle = '', onSaved, onCancel }: PostFormProps) {
+  const [title, setTitle] = useState(post?.title ?? initialTitle)
   const [body, setBody] = useState(post?.body ?? '')
   const [course, setCourse] = useState<string | null>(
     post ? post.course : (myCourses[0] ?? null),
