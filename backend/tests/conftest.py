@@ -7,7 +7,13 @@ from pathlib import Path
 import pytest
 
 TEST_DB = Path(__file__).parent / "test.db"
-os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{TEST_DB.as_posix()}"
+# Set TEST_DATABASE_URL to an empty PostgreSQL database to run the suite (including the
+# concurrency tests) against PostgreSQL; by default it runs on a throwaway SQLite file.
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL or f"sqlite+aiosqlite:///{TEST_DB.as_posix()}"
+# TestClient and asyncio.run() use different event loops; pooled connections can't be shared.
+os.environ["DATABASE_NULL_POOL"] = "true"
+os.environ["APP_ENV"] = "development"
 os.environ["ALLOWED_EMAIL_DOMAINS"] = ""
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["REMINDERS_ENABLED"] = "false"
@@ -17,6 +23,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.core.database import engine  # noqa: E402
 from app.core.email import mailer  # noqa: E402
+from app.core.rate_limit import limiter  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Base  # noqa: E402
 
@@ -31,9 +38,16 @@ async def _reset_schema() -> None:
 def client() -> Iterator[TestClient]:
     asyncio.run(_reset_schema())
     mailer.outbox.clear()
+    limiter.reset()
     with TestClient(app) as test_client:
         yield test_client
     TEST_DB.unlink(missing_ok=True)
+
+
+requires_postgres = pytest.mark.skipif(
+    not TEST_DATABASE_URL.startswith("postgresql"),
+    reason="needs row locks: set TEST_DATABASE_URL to a PostgreSQL database",
+)
 
 
 def last_code(email: str) -> str:

@@ -7,8 +7,13 @@ from app.common.workflow import PENDING
 from app.modules.study_requests.models import StudyRequest
 
 
-async def get(session: AsyncSession, request_id: int) -> StudyRequest | None:
-    return await session.get(StudyRequest, request_id)
+async def get(
+    session: AsyncSession, request_id: int, *, for_update: bool = False
+) -> StudyRequest | None:
+    """With `for_update`, the row stays locked (and freshly read) until the transaction ends."""
+    return await session.get(
+        StudyRequest, request_id, with_for_update=for_update, populate_existing=for_update
+    )
 
 
 async def add(session: AsyncSession, request: StudyRequest) -> None:

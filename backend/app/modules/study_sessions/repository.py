@@ -8,8 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.study_sessions.models import StudySession
 
 
-async def get(session: AsyncSession, session_id: int) -> StudySession | None:
-    return await session.get(StudySession, session_id)
+async def get(
+    session: AsyncSession, session_id: int, *, for_update: bool = False
+) -> StudySession | None:
+    """With `for_update`, the row stays locked (and freshly read) until the transaction ends."""
+    return await session.get(
+        StudySession, session_id, with_for_update=for_update, populate_existing=for_update
+    )
 
 
 async def add(session: AsyncSession, study_session: StudySession) -> None:

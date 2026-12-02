@@ -26,7 +26,11 @@ _is_sqlite = settings.database_url.startswith("sqlite")
 
 engine = create_async_engine(
     settings.database_url,
-    **({"poolclass": NullPool} if _is_sqlite else {"pool_pre_ping": True}),
+    **(
+        {"poolclass": NullPool}
+        if _is_sqlite or settings.database_null_pool
+        else {"pool_pre_ping": True}
+    ),
 )
 SessionFactory = async_sessionmaker(engine, expire_on_commit=False)
 

@@ -152,7 +152,7 @@ def _answer(user: User, study_session: StudySession, action: ResponseAction) -> 
 async def respond(
     session: AsyncSession, user: User, session_id: int, action: ResponseAction
 ) -> StudySessionRead:
-    study_session = await repository.get(session, session_id)
+    study_session = await repository.get(session, session_id, for_update=True)
     recipients = await session_participants(session, study_session) if study_session else []
     if study_session is None or user.id not in recipients:
         raise NotFoundError("Session not found")
@@ -171,7 +171,8 @@ async def respond(
 
 
 async def _get_for(session: AsyncSession, user: User, session_id: int) -> StudySession:
-    study_session = await repository.get(session, session_id)
+    """The session locked for a change, if the user takes part in it."""
+    study_session = await repository.get(session, session_id, for_update=True)
     if study_session is None or user.id not in await session_participants(session, study_session):
         raise NotFoundError("Session not found")
     return study_session

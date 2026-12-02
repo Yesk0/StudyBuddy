@@ -7,16 +7,25 @@ from app.common.workflow import PENDING
 from app.modules.groups.models import GroupJoinRequest, GroupMember, StudyGroup
 
 
-async def get_group(session: AsyncSession, group_id: int) -> StudyGroup | None:
-    return await session.get(StudyGroup, group_id)
+async def get_group(
+    session: AsyncSession, group_id: int, *, for_update: bool = False
+) -> StudyGroup | None:
+    """With `for_update`, the group row stays locked until the transaction ends."""
+    return await session.get(
+        StudyGroup, group_id, with_for_update=for_update, populate_existing=for_update
+    )
 
 
 async def get_member(session: AsyncSession, group_id: int, user_id: int) -> GroupMember | None:
     return await session.get(GroupMember, (group_id, user_id))
 
 
-async def get_join_request(session: AsyncSession, request_id: int) -> GroupJoinRequest | None:
-    return await session.get(GroupJoinRequest, request_id)
+async def get_join_request(
+    session: AsyncSession, request_id: int, *, for_update: bool = False
+) -> GroupJoinRequest | None:
+    return await session.get(
+        GroupJoinRequest, request_id, with_for_update=for_update, populate_existing=for_update
+    )
 
 
 async def add(session: AsyncSession, entity: StudyGroup | GroupMember | GroupJoinRequest) -> None:

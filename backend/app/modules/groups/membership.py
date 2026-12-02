@@ -26,7 +26,10 @@ async def request_to_join(
     session: AsyncSession, user: User, group_id: int, message: str
 ) -> GroupDetail:
     await require_profile(session, user.id)
-    group = await get_group(session, group_id)
+    # Locked: joining, answering and the size check of this group happen one at a time.
+    group = await repository.get_group(session, group_id, for_update=True)
+    if group is None:
+        raise NotFoundError("Group not found")
     members = await member_ids(session, group_id)
     if user.id in members:
         raise ConflictError("You are already in this group")
@@ -50,8 +53,11 @@ async def request_to_join(
 async def respond_to_join(
     session: AsyncSession, user: User, request_id: int, action: ResponseAction
 ) -> GroupDetail:
-    request = await repository.get_join_request(session, request_id)
-    group = await repository.get_group(session, request.group_id) if request else None
+    request = await repository.get_join_request(session, request_id, for_update=True)
+    # The group is locked too, so two accepts can't both see the last free spot.
+    group = (
+        await repository.get_group(session, request.group_id, for_update=True) if request else None
+    )
     if request is None or group is None or user.id not in (request.user_id, group.owner_id):
         raise NotFoundError("Request not found")
 
