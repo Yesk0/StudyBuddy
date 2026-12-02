@@ -47,7 +47,7 @@ export function ChatList() {
         >
           <Avatar
             name={connection.partner.full_name}
-            size={46}
+            size={38}
             bot={connection.partner.is_bot}
           />
           <div className={styles.body}>

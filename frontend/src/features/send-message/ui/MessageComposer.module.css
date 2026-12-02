@@ -2,26 +2,25 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 6px 6px 6px 16px;
+  padding: 4px 4px 4px 12px;
   border: 1px solid var(--color-border-strong);
-  border-radius: 18px;
-  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
 
 .composer:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px var(--color-primary-bg);
-  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-primary-bg);
 }
 
 .input {
   flex: 1;
-  min-height: 40px;
+  min-height: 36px;
   max-height: 160px;
-  padding: 10px 0;
+  padding: 8px 0;
   border: none;
   outline: none;
   background: transparent;
@@ -38,26 +37,18 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border: none;
-  border-radius: 13px;
-  background: var(--gradient-brand);
-  box-shadow: var(--shadow-primary);
-  color: #fff;
-  transition:
-    opacity 0.15s,
-    transform 0.12s;
-}
-
-.send:active:not(:disabled) {
-  transform: scale(0.94);
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transition: opacity 0.12s;
 }
 
 .send:disabled {
-  opacity: 0.4;
-  box-shadow: none;
-  cursor: default;
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .error {

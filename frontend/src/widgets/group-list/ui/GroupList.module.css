@@ -1,12 +1,13 @@
 .section + .section {
-  margin-top: 36px;
+  margin-top: 32px;
 }
 
 .filters {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .list {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
 }

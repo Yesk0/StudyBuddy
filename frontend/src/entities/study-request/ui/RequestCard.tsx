@@ -23,7 +23,7 @@ export function RequestCard({ request, student, actions }: RequestCardProps) {
 
   return (
     <article className={styles.card}>
-      <Avatar name={student.full_name} size={44} bot={student.is_bot} />
+      <Avatar name={student.full_name} size={40} bot={student.is_bot} />
       <div className={styles.main}>
         <div className={styles.head}>
           <span className={styles.name}>{student.full_name}</span>

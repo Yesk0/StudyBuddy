@@ -1,76 +1,63 @@
-import { CalendarCheck, MessageCircle, Sparkles, Users } from 'lucide-react'
-import { motion } from 'motion/react'
+import { CalendarCheck, Compass, MessageCircle, Users } from 'lucide-react'
 import { AuthForm } from '@/features/auth-by-email'
 import { ThemeToggle } from '@/features/toggle-theme'
-import { Avatar, Logo } from '@/shared/ui'
+import { Logo } from '@/shared/ui'
 import styles from './AuthPage.module.css'
 
 const FEATURES = [
-  { icon: Sparkles, text: 'Smart matching by courses, free days and study format' },
-  { icon: MessageCircle, text: 'Real-time chat with your study partners' },
-  { icon: Users, text: 'Study groups of 3–4 students for every course' },
-  { icon: CalendarCheck, text: 'Planned sessions with email reminders and calendar export' },
+  {
+    icon: Compass,
+    title: 'Find partners by course',
+    text: 'Matched on shared courses, free days and how you like to study.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Talk in real time',
+    text: 'Chat with partners and plan sessions right in the conversation.',
+  },
+  {
+    icon: Users,
+    title: 'Study in small groups',
+    text: 'Groups of 3–4 students for one course, with their own chat.',
+  },
+  {
+    icon: CalendarCheck,
+    title: 'Never miss a session',
+    text: 'Email reminders a day before and one-click calendar export.',
+  },
 ]
-
-function Hero() {
-  return (
-    <section className={styles.hero}>
-      <div className={styles.heroBrand}>
-        <Logo size={40} />
-        StudyBuddy
-      </div>
-      <div className={styles.heroBody}>
-        <h2 className={styles.heroTitle}>Find your study buddy and ace the exams together.</h2>
-        <ul className={styles.features}>
-          {FEATURES.map(({ icon: Icon, text }) => (
-            <li key={text}>
-              <span className={styles.featureIcon}>
-                <Icon size={18} aria-hidden="true" />
-              </span>
-              {text}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <motion.div
-        className={styles.preview}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-        aria-hidden="true"
-      >
-        <Avatar name="Aigerim Sarsenbayeva" size={44} />
-        <div className={styles.previewText}>
-          <strong>Aigerim S.</strong>
-          <span>Databases · Mon, Wed, Fri</span>
-        </div>
-        <span className={styles.previewScore}>94%</span>
-      </motion.div>
-    </section>
-  )
-}
 
 function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className={styles.layout}>
-      <Hero />
+      <header className={styles.top}>
+        <span className={styles.brand}>
+          <Logo size={26} />
+          StudyBuddy
+        </span>
+        <ThemeToggle />
+      </header>
       <main className={styles.main}>
-        <div className={styles.topBar}>
-          <span className={styles.mobileBrand}>
-            <Logo size={32} />
-            StudyBuddy
-          </span>
-          <ThemeToggle />
-        </div>
-        <motion.div
-          className={styles.formWrap}
-          key={mode}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-        >
+        <section className={styles.intro} aria-labelledby="intro-title">
+          <p className={styles.kicker}>For university students</p>
+          <h2 id="intro-title" className={styles.title}>
+            Study with people who take the same courses.
+          </h2>
+          <ul className={styles.features}>
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className={styles.feature}>
+                <Icon className={styles.featureIcon} size={18} aria-hidden="true" />
+                <div>
+                  <p className={styles.featureTitle}>{title}</p>
+                  <p className={styles.featureText}>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className={styles.formWrap}>
           <AuthForm mode={mode} />
-        </motion.div>
+        </div>
       </main>
     </div>
   )

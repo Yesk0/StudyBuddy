@@ -48,6 +48,10 @@ export function CreateGroupForm({ myCourses, defaultCourse, onCreated, onCancel 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <h2 className={styles.heading}>Create a study group</h2>
+      <p className={styles.hint}>
+        You start as the only member. Classmates who take the course can ask to join, and you
+        decide who gets in until the group is full.
+      </p>
       <div className={styles.row}>
         <TextField
           title="Course"

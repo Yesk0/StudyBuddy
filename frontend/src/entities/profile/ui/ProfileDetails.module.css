@@ -1,25 +1,14 @@
-.cover {
-  height: 120px;
-  margin: -24px -24px 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--gradient-brand);
-}
-
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: 16px;
-  margin-top: -32px;
-  padding-bottom: 24px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--color-border);
 }
 
 .avatar {
   display: inline-flex;
-  padding: 4px;
-  border-radius: 50%;
-  background: var(--color-surface);
 }
 
 .identity {
@@ -28,45 +17,39 @@
 }
 
 .name {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--color-text);
 }
 
 .email {
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .facts {
   display: grid;
   grid-template-columns: 200px 1fr;
-  gap: 18px 24px;
-  padding-top: 24px;
+  gap: 16px 24px;
+  padding-top: 20px;
 }
 
 .label {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .value {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
   color: var(--color-text);
 }
 
 @media (max-width: 640px) {
-  .cover {
-    height: 96px;
-    margin: -18px -18px 0;
-  }
-
   .facts {
     grid-template-columns: 1fr;
     gap: 4px;

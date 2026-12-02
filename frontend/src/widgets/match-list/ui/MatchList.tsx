@@ -2,6 +2,7 @@ import { MessageCircle, SearchX, Send } from 'lucide-react'
 import { useState } from 'react'
 import { MatchCard, useMatches, type MatchCandidate } from '@/entities/match'
 import { useMyProfile } from '@/entities/profile'
+import { InviteButton } from '@/features/invite-classmates'
 import { RequestActions } from '@/features/respond-to-request'
 import { SendRequestForm } from '@/features/send-study-request'
 import { errorMessage } from '@/shared/api'
@@ -13,13 +14,13 @@ import {
   Chip,
   ChipGroup,
   EmptyState,
-  PageLoader,
   Panel,
+  Skeleton,
   Tag,
 } from '@/shared/ui'
 import styles from './MatchList.module.css'
 
-function MatchFooter({
+function MatchActions({
   match,
   composing,
   onCompose,
@@ -31,13 +32,10 @@ function MatchFooter({
   switch (match.status) {
     case 'connected':
       return (
-        <>
-          <span className={styles.status}>You are study partners</span>
-          <ButtonLink to={ROUTES.chat(match.connection_id!)} size="sm">
-            <MessageCircle size={15} aria-hidden="true" />
-            Open chat
-          </ButtonLink>
-        </>
+        <ButtonLink to={ROUTES.chat(match.connection_id!)} size="sm" variant="secondary">
+          <MessageCircle size={14} aria-hidden="true" />
+          Open chat
+        </ButtonLink>
       )
     case 'outgoing':
       return (
@@ -49,17 +47,17 @@ function MatchFooter({
     case 'incoming':
       return (
         <>
-          <span className={styles.status}>Sent you a study request</span>
+          <Tag tone="primary">Wants to study with you</Tag>
           <RequestActions requestId={match.request_id!} direction="incoming" />
         </>
       )
     case 'declined':
-      return <Tag tone="muted">Request declined</Tag>
+      return <Tag tone="muted">Declined</Tag>
     default:
       return composing ? null : (
         <Button size="sm" onClick={onCompose}>
-          <Send size={15} aria-hidden="true" />
-          Send study request
+          <Send size={14} aria-hidden="true" />
+          Send request
         </Button>
       )
   }
@@ -75,7 +73,11 @@ export function MatchList() {
     <>
       {profile && profile.courses.length > 1 && (
         <ChipGroup className={styles.filters} aria-label="Filter by course">
-          <Chip selected={course === null} aria-pressed={course === null} onClick={() => setCourse(null)}>
+          <Chip
+            selected={course === null}
+            aria-pressed={course === null}
+            onClick={() => setCourse(null)}
+          >
             All my courses
           </Chip>
           {profile.courses.map((name) => (
@@ -91,48 +93,57 @@ export function MatchList() {
         </ChipGroup>
       )}
 
-      {isPending && <PageLoader />}
+      {isPending && <Skeleton rows={4} height={76} />}
       {isError && <Alert tone="error">{errorMessage(error)}</Alert>}
       {matches && matches.length === 0 && (
         <Panel>
           <EmptyState
             icon={SearchX}
-            title="No study partners yet"
-            text="Nobody else has added your courses so far. Share StudyBuddy with classmates, or add more courses to your profile."
+            title={course ? `Nobody else takes ${course} yet` : 'No study partners yet'}
+            text="Only students who share at least one of your courses show up here, and nobody else has added them so far. Invite your classmates, or check that your course names are complete."
             action={
-              <ButtonLink to={ROUTES.profileEdit} variant="secondary">
-                Edit my courses
-              </ButtonLink>
+              <>
+                <InviteButton variant="primary" />
+                <ButtonLink to={ROUTES.profileEdit} variant="secondary">
+                  Edit my courses
+                </ButtonLink>
+              </>
             }
           />
         </Panel>
       )}
       {matches && matches.length > 0 && (
-        <div className={styles.list}>
-          {matches.map((match, index) => (
-            <MatchCard
-              key={match.user_id}
-              index={index}
-              match={match}
-              footer={
-                <>
-                  <MatchFooter
+        <>
+          <p className={styles.count}>
+            {matches.length} {matches.length === 1 ? 'student shares' : 'students share'} your
+            courses
+          </p>
+          <Panel padded={false} className={styles.list}>
+            {matches.map((match) => (
+              <MatchCard
+                key={match.user_id}
+                match={match}
+                actions={
+                  <MatchActions
                     match={match}
                     composing={composingFor === match.user_id}
                     onCompose={() => setComposingFor(match.user_id)}
                   />
-                  {composingFor === match.user_id && match.status === 'none' && (
+                }
+                below={
+                  composingFor === match.user_id &&
+                  match.status === 'none' && (
                     <SendRequestForm
                       receiverId={match.user_id}
                       courses={match.shared_courses}
                       onClose={() => setComposingFor(null)}
                     />
-                  )}
-                </>
-              }
-            />
-          ))}
-        </div>
+                  )
+                }
+              />
+            ))}
+          </Panel>
+        </>
       )}
     </>
   )

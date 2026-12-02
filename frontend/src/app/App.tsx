@@ -11,7 +11,14 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <Toaster theme={theme} position="top-right" richColors closeButton />
+      <Toaster
+        theme={theme}
+        position="bottom-right"
+        richColors
+        closeButton
+        // Above the bottom tab bar on phones.
+        mobileOffset={{ bottom: 72 }}
+      />
     </QueryClientProvider>
   )
 }

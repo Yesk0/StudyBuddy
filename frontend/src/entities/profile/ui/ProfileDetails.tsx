@@ -8,10 +8,9 @@ import styles from './ProfileDetails.module.css'
 export function ProfileDetails({ profile, actions }: { profile: Profile; actions?: ReactNode }) {
   return (
     <>
-      <div className={styles.cover} aria-hidden="true" />
       <div className={styles.head}>
         <span className={styles.avatar}>
-          <Avatar name={profile.full_name} size={84} />
+          <Avatar name={profile.full_name} size={56} />
         </span>
         <div className={styles.identity}>
           <h2 className={styles.name}>{profile.full_name}</h2>

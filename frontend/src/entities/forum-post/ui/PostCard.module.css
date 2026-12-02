@@ -1,21 +1,16 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px;
+  gap: 8px;
+  padding: 18px 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-  transition:
-    box-shadow 0.2s,
-    border-color 0.2s,
-    transform 0.2s;
+  transition: border-color 0.12s;
 }
 
 .card:hover {
-  border-color: var(--color-primary-border);
-  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
 }
 
 .course {
@@ -23,20 +18,19 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 24px;
-  letter-spacing: -0.2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.01em;
   color: var(--color-text);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 h1.title {
-  font-size: 26px;
-  line-height: 32px;
-  letter-spacing: -0.6px;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.025em;
 }
 
 a.title:hover {
@@ -55,29 +49,29 @@ a.title:hover {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 6px 14px;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .author {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 600;
+  gap: 6px;
+  font-weight: 500;
   color: var(--color-text-secondary);
 }
 
 .comments {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }

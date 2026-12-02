@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react'
 import { useState } from 'react'
 import { GroupCard, useGroups, type Group } from '@/entities/group'
 import { JoinGroupPanel } from '@/features/join-group'
@@ -76,10 +77,11 @@ export function DiscoverGroups({ myCourses }: { myCourses: string[] }) {
       {groups && groups.length === 0 && (
         <Panel>
           <EmptyState
+            icon={Users}
             title="No groups yet"
-            text="Nobody has started a group for these courses. Create one and invite classmates to join."
+            text="Nobody has started a group for these courses. You can start one on your own: classmates ask to join later, and the size limit only applies as they join."
             action={
-              <ButtonLink to={ROUTES.newGroup(course)} variant="secondary">
+              <ButtonLink to={ROUTES.newGroup(course)}>
                 Create a group
               </ButtonLink>
             }

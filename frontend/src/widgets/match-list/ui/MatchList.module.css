@@ -1,16 +1,13 @@
 .filters {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+}
+
+.count {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
 .list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
-  gap: 18px;
-}
-
-.status {
-  margin-right: auto;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  overflow: hidden;
 }

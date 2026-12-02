@@ -49,3 +49,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.hint {
+  margin-top: -6px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--color-text-muted);
+}
