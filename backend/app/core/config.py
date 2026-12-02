@@ -1,6 +1,8 @@
 from functools import cached_property
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,6 +34,11 @@ class Settings(BaseSettings):
     reminders_enabled: bool = True
     reminder_check_seconds: int = 60
 
+    @field_validator("database_url")
+    @classmethod
+    def use_async_driver(cls, url: str) -> str:
+        return to_asyncpg_url(url)
+
     @cached_property
     def cors_origin_list(self) -> list[str]:
         return _split(self.cors_origins)
@@ -39,6 +46,23 @@ class Settings(BaseSettings):
     @cached_property
     def allowed_email_domain_list(self) -> list[str]:
         return [domain.lower() for domain in _split(self.allowed_email_domains)]
+
+
+def to_asyncpg_url(url: str) -> str:
+    """Adapts plain PostgreSQL URLs (as given by Neon or Render) to the asyncpg driver.
+
+    asyncpg takes `ssl` instead of libpq's `sslmode` and rejects `channel_binding`.
+    """
+    parts = urlsplit(url)
+    if parts.scheme not in ("postgres", "postgresql"):
+        return url
+    query = []
+    for key, value in parse_qsl(parts.query):
+        if key == "sslmode":
+            query.append(("ssl", value))
+        elif key != "channel_binding":
+            query.append((key, value))
+    return urlunsplit(parts._replace(scheme="postgresql+asyncpg", query=urlencode(query)))
 
 
 def _split(value: str) -> list[str]:

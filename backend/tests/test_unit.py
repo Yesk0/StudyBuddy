@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.common.exceptions import AppError, ConflictError, NotFoundError
 from app.common.workflow import status_after
+from app.core.config import to_asyncpg_url
 from app.core.time import as_utc, format_local
 from app.modules.chat.service import pair
 from app.modules.matching.service import formats_compatible, score
@@ -105,3 +106,19 @@ def test_domain_errors_become_json_responses(client: TestClient) -> None:
     )
     assert response.status_code == 401
     assert response.json() == {"detail": "Invalid email or password"}
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        (
+            "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/db?sslmode=require&channel_binding=require",
+            "postgresql+asyncpg://u:p@ep-x.eu-central-1.aws.neon.tech/db?ssl=require",
+        ),
+        ("postgres://u:p@host:5432/db", "postgresql+asyncpg://u:p@host:5432/db"),
+        ("postgresql+asyncpg://u:p@host/db", "postgresql+asyncpg://u:p@host/db"),
+        ("sqlite+aiosqlite:///./test.db", "sqlite+aiosqlite:///./test.db"),
+    ],
+)
+def test_database_url_is_adapted_for_asyncpg(url: str, expected: str) -> None:
+    assert to_asyncpg_url(url) == expected
