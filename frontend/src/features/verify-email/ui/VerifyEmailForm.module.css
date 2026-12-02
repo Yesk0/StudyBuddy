@@ -1,3 +1,14 @@
+.hint {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--color-text-secondary);
+}
+
 .resend {
   display: flex;
   flex-wrap: wrap;

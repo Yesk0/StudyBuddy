@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { errorMessage } from '@/shared/api'
-import { Button, FormCard, TextField } from '@/shared/ui'
+import { Button, CodeField, FormCard } from '@/shared/ui'
 import { useResendCode, useVerifyEmail } from '../model/useVerifyEmail'
 import styles from './VerifyEmailForm.module.css'
 
@@ -49,8 +49,8 @@ export function VerifyEmailForm({ email, onSwitchAccount }: VerifyEmailFormProps
   return (
     <FormCard
       compact
-      title="Check your email"
-      subtitle={`We sent a 6-digit code to ${email}. It is valid for 15 minutes.`}
+      title="Check your inbox"
+      subtitle={`We sent a 6-digit code to ${email}. Paste it or type it below; it is valid for 15 minutes.`}
       submitLabel="Verify"
       onSubmit={handleSubmit}
       submitting={verify.isPending}
@@ -61,20 +61,17 @@ export function VerifyEmailForm({ email, onSwitchAccount }: VerifyEmailFormProps
         </Button>
       }
     >
-      <TextField
+      <CodeField
         title="Verification code"
-        placeholder="123456"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
         autoFocus
         value={code}
         error={codeError}
         onChange={(value) => {
-          setCode(value.replace(/\D/g, ''))
+          setCode(value)
           setCodeError(undefined)
         }}
       />
+      <p className={styles.hint}>No email? Check Spam or Promotions. University mail can take a minute.</p>
       <div className={styles.resend}>
         <span>Didn’t get it? Check spam, or</span>
         <Button

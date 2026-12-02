@@ -5,7 +5,7 @@ import {
   type ProfileDraft,
   type StudyDay,
 } from '@/entities/profile'
-import { Chip, ChipGroup, Divider, FormCard, InfoBox, SectionLabel } from '@/shared/ui'
+import { Chip, ChipGroup, Divider, FormCard, InfoBox, SectionLabel, Segmented } from '@/shared/ui'
 import styles from './StudyPreferencesStep.module.css'
 
 type StudyPreferencesStepProps = {
@@ -57,23 +57,16 @@ export function StudyPreferencesStep({
     >
       <SectionLabel className={styles.sectionLabel}>Study preferences</SectionLabel>
 
-      <div className={styles.group} role="radiogroup" aria-labelledby="study-format-title">
-        <p id="study-format-title" className={styles.groupTitle}>
+      <div className={styles.group}>
+        <p className={styles.groupTitle} aria-hidden="true">
           I prefer to study
         </p>
-        <ChipGroup>
-          {STUDY_FORMAT_OPTIONS.map((option) => (
-            <Chip
-              key={option.value}
-              role="radio"
-              aria-checked={draft.studyFormat === option.value}
-              selected={draft.studyFormat === option.value}
-              onClick={() => onChange({ studyFormat: option.value })}
-            >
-              {option.label}
-            </Chip>
-          ))}
-        </ChipGroup>
+        <Segmented
+          label="I prefer to study"
+          value={draft.studyFormat}
+          options={STUDY_FORMAT_OPTIONS}
+          onChange={(studyFormat) => onChange({ studyFormat })}
+        />
       </div>
 
       <div role="group" aria-labelledby="study-days-title">

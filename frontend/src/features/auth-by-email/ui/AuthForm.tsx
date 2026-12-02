@@ -22,7 +22,7 @@ const COPY = {
   },
   register: {
     title: 'Create your account',
-    subtitle: 'Sign up with your university email. It takes less than two minutes.',
+    subtitle: 'Use your university email. We will send a 6-digit code to confirm it.',
     submit: 'Sign up',
     switchText: 'Already have an account?',
     switchLink: 'Sign in',
@@ -51,6 +51,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   return (
     <FormCard
       compact
+      plain
       title={copy.title}
       subtitle={copy.subtitle}
       submitLabel={copy.submit}

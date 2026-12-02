@@ -1,60 +1,58 @@
 import { CalendarCheck, Compass, MessageCircle, Users } from 'lucide-react'
+import { Link } from 'react-router'
 import { AuthForm } from '@/features/auth-by-email'
 import { ThemeToggle } from '@/features/toggle-theme'
-import { Logo } from '@/shared/ui'
+import { ROUTES } from '@/shared/config'
+import { Brand } from '@/shared/ui'
 import styles from './AuthPage.module.css'
 
 const FEATURES = [
-  {
-    icon: Compass,
-    title: 'Find partners by course',
-    text: 'Matched on shared courses, free days and how you like to study.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Talk in real time',
-    text: 'Chat with partners and plan sessions right in the conversation.',
-  },
-  {
-    icon: Users,
-    title: 'Study in small groups',
-    text: 'Groups of 3–4 students for one course, with their own chat.',
-  },
-  {
-    icon: CalendarCheck,
-    title: 'Never miss a session',
-    text: 'Email reminders a day before and one-click calendar export.',
-  },
+  { icon: Compass, text: 'Matched on shared courses, free days and study format' },
+  { icon: MessageCircle, text: 'Real-time chat with partners and groups' },
+  { icon: Users, text: 'Small groups of 3–4 students for one course' },
+  { icon: CalendarCheck, text: 'Email reminders and one-click calendar export' },
 ]
 
 function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className={styles.layout}>
-      <header className={styles.top}>
-        <span className={styles.brand}>
-          <Logo size={26} />
-          StudyBuddy
-        </span>
-        <ThemeToggle />
-      </header>
-      <main className={styles.main}>
-        <section className={styles.intro} aria-labelledby="intro-title">
-          <p className={styles.kicker}>For university students</p>
+      <section className={styles.intro} aria-labelledby="intro-title">
+        <Brand size={40} tone="lime" inverted />
+        <div className={styles.pitch}>
+          <span className={styles.kicker}>For university students</span>
           <h2 id="intro-title" className={styles.title}>
-            Study with people who take the same courses.
+            Stop studying alone. <span className={styles.lime}>Find your buddy.</span>
           </h2>
-          <ul className={styles.features}>
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className={styles.feature}>
-                <Icon className={styles.featureIcon} size={18} aria-hidden="true" />
-                <div>
-                  <p className={styles.featureTitle}>{title}</p>
-                  <p className={styles.featureText}>{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <p className={styles.lead}>
+            Get matched with students in your courses who are free on the same days. Chat, plan
+            sessions and prepare for exams together.
+          </p>
+        </div>
+        <ul className={styles.features}>
+          {FEATURES.map(({ icon: Icon, text }) => (
+            <li key={text} className={styles.feature}>
+              <span className={styles.featureIcon} aria-hidden="true">
+                <Icon size={17} />
+              </span>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <main className={styles.main}>
+        <header className={styles.top}>
+          <span className={styles.phoneBrand}>
+            <Brand size={32} />
+          </span>
+          <span className={styles.switch}>
+            {mode === 'register' ? 'Already have an account?' : 'New to StudyBuddy?'}{' '}
+            <Link to={mode === 'register' ? ROUTES.login : ROUTES.register}>
+              {mode === 'register' ? 'Log in' : 'Sign up'}
+            </Link>
+          </span>
+          <ThemeToggle />
+        </header>
         <div className={styles.formWrap}>
           <AuthForm mode={mode} />
         </div>
