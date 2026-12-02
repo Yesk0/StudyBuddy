@@ -24,7 +24,7 @@ export function RequireAuth() {
   const viewer = useViewer()
   const logout = useLogout()
   // The server only accepts sockets from verified accounts.
-  useRealtimeEvents(viewer.data?.email_verified ? token : null)
+  useRealtimeEvents(viewer.data?.email_verified ? token : null, viewer.data?.id ?? null)
 
   if (!token) return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />
   if (viewer.isPending) return <PageLoader />

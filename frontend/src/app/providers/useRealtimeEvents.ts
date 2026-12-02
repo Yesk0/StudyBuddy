@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router'
 import {
   appendMessageToCache,
   connectionKeys,
@@ -12,10 +13,17 @@ import { matchKeys } from '@/entities/match'
 import { requestKeys } from '@/entities/study-request'
 import { sessionKeys, type StudySession } from '@/entities/study-session'
 import { connectRealtime, type RealtimeEvent } from '@/shared/api'
+import { showRealtimeToast } from './realtimeToasts'
 
 /** Keeps cached data in sync with server pushes while the user is signed in. */
-export function useRealtimeEvents(token: string | null): void {
+export function useRealtimeEvents(token: string | null, viewerId: number | null): void {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  // Read at event time, so a new page or account does not reopen the socket.
+  const context = useRef({ navigate, viewerId })
+  useEffect(() => {
+    context.current = { navigate, viewerId }
+  }, [navigate, viewerId])
 
   useEffect(() => {
     if (!token) return
@@ -24,6 +32,7 @@ export function useRealtimeEvents(token: string | null): void {
       keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
 
     const handle = (event: RealtimeEvent) => {
+      showRealtimeToast(event, { ...context.current, queryClient })
       switch (event.type) {
         case 'request.created':
         case 'request.updated':
