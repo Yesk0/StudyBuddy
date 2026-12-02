@@ -5,11 +5,11 @@ export type RealtimeEvent = { type: string; payload: unknown }
 const PING_INTERVAL_MS = 25_000
 const MAX_RETRY_DELAY_MS = 15_000
 
-function socketUrl(token: string): string {
+function socketUrl(): string {
   const base = API_URL.startsWith('http')
     ? API_URL.replace(/^http/, 'ws')
     : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${API_URL}`
-  return `${base}/ws?token=${encodeURIComponent(token)}`
+  return `${base}/ws`
 }
 
 /** Opens the event socket and keeps it alive until the returned function is called. */
@@ -26,9 +26,11 @@ export function connectRealtime(
   let connectedBefore = false
 
   const open = () => {
-    socket = new WebSocket(socketUrl(token))
+    socket = new WebSocket(socketUrl())
 
     socket.onopen = () => {
+      // The token goes in the first frame, not the URL, so it never appears in access logs.
+      socket?.send(JSON.stringify({ type: 'auth', token }))
       retryDelay = 1000
       if (connectedBefore) onReconnect?.()
       connectedBefore = true
@@ -38,7 +40,7 @@ export function connectRealtime(
     socket.onmessage = (message) => {
       try {
         const event = JSON.parse(message.data as string) as RealtimeEvent
-        if (event.type !== 'pong') onEvent(event)
+        if (event.type !== 'pong' && event.type !== 'ready') onEvent(event)
       } catch {
         // Ignore malformed frames.
       }

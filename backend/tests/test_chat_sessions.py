@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 
 def connect(client, make_user):
     ann = make_user("ann@kbtu.kz", courses=["Databases", "Calculus I"])
@@ -122,7 +124,9 @@ def test_websocket_events(client, make_user):
     ann = make_user("ann@kbtu.kz")
     bob = make_user("bob@kbtu.kz")
 
-    with client.websocket_connect(f"/api/ws?token={bob['token']}") as socket:
+    with client.websocket_connect("/api/ws") as socket:
+        socket.send_json({"type": "auth", "token": bob["token"]})
+        assert socket.receive_json()["type"] == "ready"
         socket.send_text("ping")
         assert socket.receive_json()["type"] == "pong"
 
@@ -148,13 +152,39 @@ def test_websocket_events(client, make_user):
         assert event["payload"]["body"] == "Hello"
 
 
-def test_websocket_rejects_bad_token(client):
+@pytest.mark.parametrize(
+    "first_frame",
+    [
+        '{"type": "auth", "token": "bad"}',
+        '{"type": "auth"}',
+        '{"type": "hello", "token": "x"}',
+        "ping",
+        "not json",
+    ],
+)
+def test_websocket_rejects_missing_or_bad_auth(client, first_frame):
     from starlette.websockets import WebSocketDisconnect
 
-    try:
-        with client.websocket_connect("/api/ws?token=bad") as socket:
+    with client.websocket_connect("/api/ws") as socket:
+        socket.send_text(first_frame)
+        with pytest.raises(WebSocketDisconnect) as closed:
             socket.receive_json()
-    except WebSocketDisconnect as error:
-        assert error.code == 1008
-    else:
-        raise AssertionError("Expected the socket to be closed")
+    assert closed.value.code == 1008
+
+
+def test_websocket_rejects_unverified_user(client, make_user):
+    from starlette.websockets import WebSocketDisconnect
+
+    ann = make_user("ann@kbtu.kz", verified=False)
+    with client.websocket_connect("/api/ws") as socket:
+        socket.send_json({"type": "auth", "token": ann["token"]})
+        with pytest.raises(WebSocketDisconnect) as closed:
+            socket.receive_json()
+    assert closed.value.code == 1008
+
+
+def test_token_is_not_part_of_the_socket_url():
+    from pathlib import Path
+
+    source = Path(__file__).parents[2] / "frontend/src/shared/api/realtime.ts"
+    assert "?token=" not in source.read_text(encoding="utf-8")
