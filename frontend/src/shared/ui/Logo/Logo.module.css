@@ -1,9 +1,4 @@
 .logo {
-  display: inline-grid;
   flex-shrink: 0;
-  place-items: center;
-  border-radius: 30%;
-  background: var(--gradient-brand);
-  box-shadow: var(--shadow-primary);
-  color: #fff;
+  color: var(--color-primary);
 }

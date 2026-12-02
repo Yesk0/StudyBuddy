@@ -1,11 +1,11 @@
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .switch {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 

@@ -4,21 +4,26 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 50%;
-  font-family: var(--font-display);
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 0.2px;
+  background: hsl(var(--hue) 70% 93%);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: hsl(var(--hue) 55% 32%);
   user-select: none;
+}
+
+:global([data-theme='dark']) .avatar {
+  background: hsl(var(--hue) 35% 22%);
+  color: hsl(var(--hue) 80% 82%);
 }
 
 .bot {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: -3px;
+  bottom: -3px;
   display: grid;
   place-items: center;
-  min-width: 16px;
-  min-height: 16px;
+  width: 18px;
+  height: 18px;
   border: 2px solid var(--color-surface);
   border-radius: 50%;
   background: var(--color-text);

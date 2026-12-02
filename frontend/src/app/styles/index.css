@@ -1,49 +1,53 @@
+/*
+ * StudyBuddy design tokens.
+ * One accent colour on calm neutrals; depth comes from borders, not shadows or gradients.
+ */
 :root {
-  --color-bg: #f5f6fb;
+  --color-bg: #f6f6f3;
   --color-surface: #ffffff;
-  --color-surface-2: #f0f2f8;
-  --color-border: #e5e7f0;
-  --color-border-strong: #d2d6e3;
-  --color-text: #0f172a;
-  --color-text-secondary: #334155;
-  --color-text-muted: #687387;
-  --color-primary: #5b4fe9;
-  --color-primary-hover: #4a3ed6;
+  --color-surface-2: #f0f0ec;
+  --color-border: #e3e3dd;
+  --color-border-strong: #cfcfc7;
+  --color-text: #17181b;
+  --color-text-secondary: #3d3f45;
+  --color-text-muted: #6f7178;
+  --color-primary: #1f56e0;
+  --color-primary-hover: #1745bd;
   --color-on-primary: #ffffff;
-  --color-outline: #d2d6e3;
-  --color-on-surface-variant: #687387;
-  --color-error: #dc2626;
-  --color-selected-bg: #eeecff;
-  --color-selected-border: #5b4fe9;
-  --color-success-bg: #e6f7ee;
-  --color-success: #15803d;
-  --color-error-bg: #fef2f2;
-  --color-error-border: #fecaca;
-  --color-warning-bg: #fff4dc;
-  --color-warning: #b45309;
-  --color-primary-bg: #eeecff;
-  --color-primary-border: #d8d4ff;
+  --color-primary-bg: #ebf0fd;
+  --color-primary-border: #c9d6fa;
+  --color-selected-bg: #ebf0fd;
+  --color-selected-border: #1f56e0;
+  --color-outline: #cfcfc7;
+  --color-on-surface-variant: #6f7178;
+  --color-success: #13784a;
+  --color-success-bg: #e4f4ec;
+  --color-warning: #a35a00;
+  --color-warning-bg: #fcf0dc;
+  --color-error: #c8292f;
+  --color-error-bg: #fcecec;
+  --color-error-border: #f3c2c2;
   --color-sidebar: #ffffff;
+  --color-backdrop: rgb(23 24 27 / 0.4);
 
-  --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
-  --gradient-soft: linear-gradient(135deg, #eef0ff 0%, #f5ecff 50%, #fdebf4 100%);
+  --shadow-sm: 0 1px 2px rgb(23 24 27 / 0.05);
+  --shadow-md: 0 8px 24px -12px rgb(23 24 27 / 0.18);
+  --shadow-popover: 0 12px 32px -8px rgb(23 24 27 / 0.22), 0 0 0 1px rgb(23 24 27 / 0.06);
 
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.05);
-  --shadow-md: 0 6px 16px -4px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.05);
-  --shadow-lg: 0 24px 48px -16px rgb(79 70 229 / 0.28);
-  --shadow-primary: 0 8px 20px -6px rgb(91 79 233 / 0.55);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-
-  --font-sans: 'Inter', system-ui, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  /* Kept for components that used the Material font; now the same as the UI font. */
+  --font-sans: 'Geist', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
   --font-material: var(--font-sans);
+
+  --content-width: 1120px;
 
   color-scheme: light;
   font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
@@ -52,38 +56,36 @@
 
 /* Dark palette: chosen explicitly, or following the system when no choice was made. */
 :root[data-theme='dark'] {
-  --color-bg: #0b0d14;
-  --color-surface: #141722;
-  --color-surface-2: #1b1f2d;
-  --color-border: #252a3a;
-  --color-border-strong: #343b50;
-  --color-text: #eef0f7;
-  --color-text-secondary: #c6cbd8;
-  --color-text-muted: #8c95aa;
-  --color-primary: #8b85ff;
-  --color-primary-hover: #a39eff;
-  --color-on-primary: #11112a;
-  --color-outline: #343b50;
-  --color-on-surface-variant: #8c95aa;
-  --color-error: #f87171;
-  --color-selected-bg: #24224a;
-  --color-selected-border: #8b85ff;
-  --color-success-bg: #12301f;
-  --color-success: #6ee7a0;
-  --color-error-bg: #341819;
-  --color-error-border: #6b2b2b;
-  --color-warning-bg: #3a2a10;
-  --color-warning: #fbbf5a;
-  --color-primary-bg: #1f1d40;
-  --color-primary-border: #3b3780;
-  --color-sidebar: #10131c;
+  --color-bg: #0f1012;
+  --color-surface: #16171a;
+  --color-surface-2: #1e1f23;
+  --color-border: #2a2c31;
+  --color-border-strong: #3a3d44;
+  --color-text: #ededee;
+  --color-text-secondary: #c7c8cc;
+  --color-text-muted: #8d8f96;
+  --color-primary: #6d95ff;
+  --color-primary-hover: #8eabff;
+  --color-on-primary: #0b1020;
+  --color-primary-bg: #1a2340;
+  --color-primary-border: #2e3f73;
+  --color-selected-bg: #1a2340;
+  --color-selected-border: #6d95ff;
+  --color-outline: #3a3d44;
+  --color-on-surface-variant: #8d8f96;
+  --color-success: #5fd39a;
+  --color-success-bg: #12291d;
+  --color-warning: #f0b45a;
+  --color-warning-bg: #2e2312;
+  --color-error: #ff7a7f;
+  --color-error-bg: #33181a;
+  --color-error-border: #5e2a2d;
+  --color-sidebar: #16171a;
+  --color-backdrop: rgb(0 0 0 / 0.6);
 
-  --gradient-soft: linear-gradient(135deg, #1b1c3a 0%, #24193a 50%, #2f1729 100%);
-
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-md: 0 8px 20px -6px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 24px 48px -16px rgb(0 0 0 / 0.6);
-  --shadow-primary: 0 8px 20px -8px rgb(139 133 255 / 0.5);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-popover: 0 12px 32px -8px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
 
   color-scheme: dark;
 }
@@ -98,6 +100,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--color-bg);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 h1,
@@ -113,6 +117,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 ul {

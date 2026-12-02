@@ -4,27 +4,26 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  height: 40px;
+  gap: 10px;
+  height: 36px;
   border: none;
-  border-radius: 12px;
+  border-radius: 8px;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color 0.12s,
+    color 0.12s;
 }
 
 .toggle {
-  width: 40px;
+  width: 36px;
 }
 
 .labelled {
   justify-content: flex-start;
   width: 100%;
-  padding: 0 12px;
+  padding: 0 10px;
   font-size: 14px;
-  font-weight: 500;
 }
 
 .toggle:hover,

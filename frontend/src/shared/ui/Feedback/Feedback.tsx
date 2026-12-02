@@ -27,7 +27,7 @@ export function Alert({ tone = 'info', className, children }: AlertProps) {
       className={cx(styles.alert, styles[tone], className)}
       role={tone === 'error' ? 'alert' : 'status'}
     >
-      <Icon size={18} className={styles.alertIcon} aria-hidden="true" />
+      <Icon size={16} className={styles.alertIcon} aria-hidden="true" />
       <div>{children}</div>
     </div>
   )
@@ -38,14 +38,15 @@ type EmptyStateProps = {
   text?: ReactNode
   action?: ReactNode
   icon?: LucideIcon
+  compact?: boolean
 }
 
-export function EmptyState({ title, text, action, icon: Icon }: EmptyStateProps) {
+export function EmptyState({ title, text, action, icon: Icon, compact = false }: EmptyStateProps) {
   return (
-    <div className={styles.empty}>
+    <div className={cx(styles.empty, compact && styles.emptyCompact)}>
       {Icon && (
         <span className={styles.emptyIcon} aria-hidden="true">
-          <Icon size={28} strokeWidth={2} />
+          <Icon size={compact ? 18 : 22} strokeWidth={1.8} />
         </span>
       )}
       <p className={styles.emptyTitle}>{title}</p>
@@ -57,6 +58,17 @@ export function EmptyState({ title, text, action, icon: Icon }: EmptyStateProps)
 
 export function Spinner() {
   return <span className={styles.spinner} role="status" aria-label="Loading" />
+}
+
+/** Placeholder rows while a list loads, shaped like the content that is coming. */
+export function Skeleton({ rows = 3, height = 72 }: { rows?: number; height?: number }) {
+  return (
+    <div className={styles.skeletons} role="status" aria-label="Loading">
+      {Array.from({ length: rows }, (_, index) => (
+        <span key={index} className={styles.skeleton} style={{ height }} />
+      ))}
+    </div>
+  )
 }
 
 export function PageLoader() {

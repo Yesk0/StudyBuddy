@@ -1,7 +1,7 @@
 .track {
   flex-shrink: 0;
-  width: 160px;
-  height: 8px;
+  width: 120px;
+  height: 6px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--color-surface-2);
@@ -10,12 +10,6 @@
 .fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--gradient-brand);
-  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (max-width: 640px) {
-  .track {
-    width: 80px;
-  }
+  background: var(--color-primary);
+  transition: width 0.3s ease;
 }
