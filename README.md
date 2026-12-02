@@ -14,7 +14,10 @@ In universities like KBTU, students can have the same courses but may not know e
 * Study sessions planned in the chat, with email reminders 24 hours before and calendar (.ics) export
 * Study groups of 3–4 students per course: join requests, group chat and group sessions
 * Forum for posts like "Looking for someone to prepare for the Database midterm", with comments
-* Light and dark theme
+* Light and dark theme, sidebar navigation on desktop and a bottom tab bar on phones
+* Pop-up notifications for new requests, accepted requests and messages
+* Demo students (bots), so the app is never empty: they accept requests, reply in chats, accept
+  sessions and group join requests, comment on forum posts and invite new students
 
 ## How it works
 
@@ -64,6 +67,11 @@ npm run dev
 ```
 
 Open http://localhost:5173. Vite proxies `/api` (including the WebSocket) to the backend.
+
+**Demo students.** On the first start the backend creates 10 demo students (marked “Demo bot” in the
+app) with profiles, 4 study groups and 4 forum posts. They answer within a few seconds, and a new
+student gets an invitation from the best-matching bot about 10 seconds after finishing the profile.
+Nobody can sign in as a bot. Set `BOTS_ENABLED=false` to turn them off.
 
 Copy `backend/.env.example` to `backend/.env`; it points email at Mailpit
 (http://localhost:8025). Without `SMTP_HOST` the verification codes are printed to the backend log
@@ -116,7 +124,7 @@ Things to know about the free plans:
   For real emails use a provider that accepts SMTP on port 2525 (for example Brevo) and set
   `EMAIL_BACKEND=smtp`, `SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
   `SMTP_STARTTLS=true`.
-- Session reminders are sent only while the backend is awake.
+- Session reminders and demo-student replies happen only while the backend is awake.
 
 ## Architecture
 
@@ -131,11 +139,15 @@ Things to know about the free plans:
 | `entities` | viewer, profile, course, match, study request, connection (chat messages), study session, group, forum post |
 | `shared` | HTTP and WebSocket clients, UI kit, date and theme helpers, routes |
 
+The UI uses CSS Modules with design tokens in `app/styles/index.css` (light and dark palettes),
+[lucide-react](https://lucide.dev) icons, [Motion](https://motion.dev) animations and
+[Sonner](https://sonner.emilkowal.ski) notifications.
+
 Server data is cached with TanStack Query; WebSocket events invalidate or update that cache.
 
 **Backend:** FastAPI with one module per domain in `backend/app/modules`
 (`auth`, `users`, `profiles`, `matching`, `study_requests`, `chat`, `study_sessions`, `groups`,
-`forum`, `realtime`).
+`forum`, `realtime`, `bots`).
 Each module follows the same layers:
 
 | File | Responsibility |
@@ -162,6 +174,10 @@ with the days on which you and every member can study; groups with more common d
 **Email:** a 6-digit code (valid 15 minutes, 5 attempts, a new one at most once a minute)
 confirms the university email; the app is locked until then. A background task checks every minute
 and emails each participant once when a confirmed session starts within 24 hours.
+
+**Demo students:** `modules/bots` keeps their personas, a seed step and a background loop. The loop
+only reads what waits for an answer (`bots/repository.py`) and acts through the other modules'
+services, so bots follow the same rules and send the same realtime events as real students.
 
 **Realtime:** each signed-in browser keeps one WebSocket open to `/api/ws`. The server pushes
 `request.*`, `message.created`, `session.updated`, `group.updated` and `forum.updated` events.
