@@ -1,3 +1,4 @@
+import { AlarmClock } from 'lucide-react'
 import {
   formatSessionTime,
   isSessionInProgress,
@@ -6,6 +7,7 @@ import {
   sessionThreadPath,
   useSessions,
 } from '@/entities/study-session'
+import { ROUTES } from '@/shared/config'
 import { formatFromNow, useNow } from '@/shared/lib'
 import { ButtonLink } from '@/shared/ui'
 import styles from './SessionReminder.module.css'
@@ -18,26 +20,22 @@ export function SessionReminder() {
   if (soon.length === 0) return null
 
   const [next] = soon
-  const when = isSessionInProgress(next, now) ? 'is happening now' : `starts ${formatFromNow(next.starts_at, now)}`
+  const when = isSessionInProgress(next, now)
+    ? 'is happening now'
+    : `starts ${formatFromNow(next.starts_at, now)}`
+  const companion = sessionCompanion(next)
+  const threadPath = sessionThreadPath(next)
 
   return (
     <aside className={styles.banner} aria-label="Upcoming session reminder" data-reminder>
-      <span className={styles.icon} aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
+      <AlarmClock className={styles.icon} size={18} aria-hidden="true" />
       <p className={styles.text}>
-        <strong>{next.title}</strong> with {sessionCompanion(next)} {when} · {formatSessionTime(next)}
+        <strong>{next.title}</strong>
+        {companion && ` with ${companion}`} {when} · {formatSessionTime(next)}
         {soon.length > 1 && <span className={styles.more}> · +{soon.length - 1} more soon</span>}
       </p>
-      <ButtonLink to={sessionThreadPath(next)} size="sm" variant="secondary">
-        {next.group ? 'Open group' : 'Open chat'}
+      <ButtonLink to={threadPath ?? ROUTES.sessions} size="sm" variant="secondary">
+        {next.group ? 'Open group' : threadPath ? 'Open chat' : 'View sessions'}
       </ButtonLink>
     </aside>
   )

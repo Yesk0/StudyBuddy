@@ -1,4 +1,4 @@
-import type { StudySession } from '@/entities/study-session'
+import { isPersonalSession, type StudySession } from '@/entities/study-session'
 import { errorMessage } from '@/shared/api'
 import { useNow } from '@/shared/lib'
 import { Button } from '@/shared/ui'
@@ -24,7 +24,10 @@ export function SessionActions({ session, viewerId, groupOwnerId }: SessionActio
   const busy = respond.isPending
 
   let buttons = null
-  if (!isGroup && session.status === 'proposed' && !mine && !started) {
+  // Personal sessions are edited or deleted instead (see the plan-session feature).
+  if (isPersonalSession(session)) {
+    buttons = null
+  } else if (!isGroup && session.status === 'proposed' && !mine && !started) {
     buttons = (
       <>
         <Button size="sm" disabled={busy} onClick={() => respond.mutate('accept')}>

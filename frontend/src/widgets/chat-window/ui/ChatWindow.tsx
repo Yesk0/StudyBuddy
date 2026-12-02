@@ -6,7 +6,7 @@ import { yearLabel } from '@/entities/profile'
 import { SessionCard } from '@/entities/study-session'
 import { useViewer } from '@/entities/viewer'
 import { AddToCalendarButton } from '@/features/export-session-ics'
-import { ProposeSessionForm } from '@/features/propose-session'
+import { SessionForm } from '@/features/plan-session'
 import { SessionActions } from '@/features/respond-to-session'
 import { MessageComposer } from '@/features/send-message'
 import { errorMessage } from '@/shared/api'
@@ -35,7 +35,7 @@ export function ChatWindow({ connectionId }: { connectionId: number }) {
         <span className={styles.back}>
           <BackButton label="Chats" onClick={() => navigate(ROUTES.chats)} />
         </span>
-        <Avatar name={partner.full_name} size={44} bot={partner.is_bot} />
+        <Avatar name={partner.full_name} size={36} bot={partner.is_bot} />
         <div className={styles.identity}>
           <h2 className={styles.name}>
             {partner.full_name}
@@ -88,8 +88,8 @@ export function ChatWindow({ connectionId }: { connectionId: number }) {
 
       <div className={styles.bottom}>
         {proposing && (
-          <ProposeSessionForm
-            thread={thread}
+          <SessionForm
+            target={thread}
             defaultTitle={sharedCourses[0] ? `${sharedCourses[0]} study session` : ''}
             onDone={() => setProposing(false)}
           />

@@ -1,10 +1,11 @@
 import { downloadIcs, type StudySession } from '@/entities/study-session'
+import { CalendarPlus } from 'lucide-react'
 import { Button } from '@/shared/ui'
 
 type AddToCalendarButtonProps = {
   session: StudySession
-  /** Partner name or group name, used in the event description. */
-  withWhom: string
+  /** Partner name or group name for the event description; null for a personal session. */
+  withWhom: string | null
 }
 
 /** Downloads the session as an .ics file that any calendar app can import. */
@@ -12,6 +13,7 @@ export function AddToCalendarButton({ session, withWhom }: AddToCalendarButtonPr
   if (session.status !== 'accepted') return null
   return (
     <Button size="sm" variant="secondary" onClick={() => downloadIcs(session, withWhom)}>
+      <CalendarPlus size={14} aria-hidden="true" />
       Add to calendar
     </Button>
   )

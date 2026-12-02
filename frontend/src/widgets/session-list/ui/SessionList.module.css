@@ -1,17 +1,21 @@
+.form {
+  margin-bottom: 28px;
+}
+
 .group + .group {
-  margin-top: 36px;
+  margin-top: 32px;
 }
 
 .list {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .muted {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .pastToggle {
-  margin-top: 36px;
+  margin-top: 28px;
 }

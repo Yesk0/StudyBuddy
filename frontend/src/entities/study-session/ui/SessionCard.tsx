@@ -35,7 +35,7 @@ export function SessionCard({ session, eyebrow, actions, className }: SessionCar
       <div className={styles.top}>
         <div className={styles.date} aria-hidden="true">
           <span className={styles.month}>
-            {start.toLocaleDateString(undefined, { month: 'short' })}
+            {start.toLocaleDateString('en-GB', { month: 'short' })}
           </span>
           <span className={styles.dayNumber}>{start.getDate()}</span>
         </div>

@@ -2,19 +2,15 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .soon {
   border-color: var(--color-primary-border);
-  background:
-    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    var(--gradient-brand) border-box;
-  border: 2px solid transparent;
+  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .top {
@@ -29,26 +25,24 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 54px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--color-primary-bg);
+  width: 46px;
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
 }
 
 .month {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.04em;
   color: var(--color-primary);
 }
 
 .dayNumber {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 22px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 20px;
   color: var(--color-text);
 }
 
@@ -58,18 +52,16 @@
 }
 
 .eyebrow {
-  margin-bottom: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-text-muted);
 }
 
 .title {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
@@ -78,7 +70,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 14px;
+  padding-left: 60px;
+  font-size: 13px;
   line-height: 20px;
   color: var(--color-text-secondary);
 }
@@ -94,7 +87,7 @@
 }
 
 .relative {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-primary);
 }
 
@@ -105,6 +98,14 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 4px;
+  padding-left: 60px;
+}
+
+@media (max-width: 560px) {
+  .meta,
+  .actions {
+    padding-left: 0;
+  }
 }

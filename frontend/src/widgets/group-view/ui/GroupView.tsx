@@ -7,7 +7,7 @@ import { useViewer } from '@/entities/viewer'
 import { AddToCalendarButton } from '@/features/export-session-ics'
 import { JoinGroupPanel } from '@/features/join-group'
 import { JoinRequestActions, LeaveGroupButton, RemoveMemberButton } from '@/features/manage-group'
-import { ProposeSessionForm } from '@/features/propose-session'
+import { SessionForm } from '@/features/plan-session'
 import { SessionActions } from '@/features/respond-to-session'
 import { MessageComposer } from '@/features/send-message'
 import { errorMessage } from '@/shared/api'
@@ -55,8 +55,8 @@ function GroupChat({ group, viewerId }: { group: GroupDetail; viewerId: number }
       />
       <div className={styles.bottom}>
         {scheduling ? (
-          <ProposeSessionForm
-            thread={thread}
+          <SessionForm
+            target={thread}
             defaultTitle={`${group.course} group session`}
             onDone={() => setScheduling(false)}
           />

@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { messageKeys } from '@/entities/connection'
 import {
   respondToSession,
-  sessionHost,
   sessionKeys,
+  sessionTarget,
   type SessionAction,
   type StudySession,
 } from '@/entities/study-session'
@@ -14,7 +14,10 @@ export function useRespondToSession(session: StudySession) {
     mutationFn: (action: SessionAction) => respondToSession(session.id, action),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionKeys.all })
-      queryClient.invalidateQueries({ queryKey: messageKeys.thread(sessionHost(session)) })
+      const target = sessionTarget(session)
+      if (target.kind !== 'personal') {
+        queryClient.invalidateQueries({ queryKey: messageKeys.thread(target) })
+      }
     },
   })
 }

@@ -1,9 +1,11 @@
 export {
+  createSession,
+  deleteSession,
   listSessions,
-  proposeSession,
   respondToSession,
+  updateSession,
   type SessionAction,
-  type SessionHost,
+  type SessionTarget,
 } from './api/sessionApi'
 export {
   formatSessionTime,
@@ -12,7 +14,7 @@ export {
   sessionEndsAt,
 } from './lib/sessionTime'
 export { sessionCompanion, sessionThreadPath } from './lib/listItem'
-export { sessionHost } from './lib/sessionHost'
+export { isPersonalSession, sessionTarget } from './lib/sessionHost'
 export { downloadIcs, toIcs } from './lib/toIcs'
 export { sessionKeys, useSessions } from './model/queries'
 export type {

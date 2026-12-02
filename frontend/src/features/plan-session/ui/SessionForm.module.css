@@ -4,25 +4,31 @@
   gap: 16px;
   padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
 .heading {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text);
+}
+
+.note {
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
 .row {
   display: grid;
   grid-template-columns: 3fr 2fr;
-  gap: 16px;
+  gap: 12px;
 }
 
 .label {
-  margin-bottom: 8px;
-  font-size: 14px;
+  margin-bottom: 6px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text);
 }

@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import type { Thread } from '@/entities/connection'
-import type { SessionFormat } from '@/entities/study-session'
+import type { SessionFormat, SessionTarget, StudySession } from '@/entities/study-session'
 import { errorMessage } from '@/shared/api'
 import { TIME, toDateTimeLocalValue } from '@/shared/lib'
 import { Button, Chip, ChipGroup, SelectField, TextField } from '@/shared/ui'
-import { useProposeSession } from '../model/useProposeSession'
-import styles from './ProposeSessionForm.module.css'
+import { useSaveSession } from '../model/useSaveSession'
+import styles from './SessionForm.module.css'
 
 const DURATION_OPTIONS = [
   { value: '30', label: '30 minutes' },
@@ -20,39 +19,59 @@ const FORMAT_OPTIONS: { value: SessionFormat; label: string }[] = [
   { value: 'online', label: 'Online' },
 ]
 
+const COPY = {
+  connection: { heading: 'Propose a study session', submit: 'Send proposal' },
+  group: { heading: 'Schedule a group session', submit: 'Schedule' },
+  personal: { heading: 'Plan a personal session', submit: 'Save session' },
+} as const
+
 function tomorrowAtSix(): string {
   const date = new Date(Date.now() + TIME.DAY)
   date.setHours(18, 0, 0, 0)
   return toDateTimeLocalValue(date)
 }
 
+function durationOptions(current: number) {
+  // Keep an unusual length chosen earlier selectable when editing.
+  if (DURATION_OPTIONS.some((option) => option.value === String(current))) return DURATION_OPTIONS
+  return [...DURATION_OPTIONS, { value: String(current), label: `${current} minutes` }]
+}
+
 type Errors = { title?: string; startsAt?: string }
 
-type ProposeSessionFormProps = {
-  /** The pair chat or group the session is planned in. */
-  thread: Thread
-  defaultTitle: string
+type SessionFormProps = {
+  /** The pair chat, group or personal plan the session belongs to. */
+  target: SessionTarget
+  /** The session being edited; a new one is created without it. */
+  session?: StudySession
+  defaultTitle?: string
   onDone: () => void
 }
 
-export function ProposeSessionForm({ thread, defaultTitle, onDone }: ProposeSessionFormProps) {
-  const [title, setTitle] = useState(defaultTitle)
-  const [startsAt, setStartsAt] = useState(tomorrowAtSix)
-  const [duration, setDuration] = useState('90')
-  const [format, setFormat] = useState<SessionFormat>('in_person')
-  const [location, setLocation] = useState('')
+export function SessionForm({ target, session, defaultTitle = '', onDone }: SessionFormProps) {
+  const [title, setTitle] = useState(session?.title ?? defaultTitle)
+  const [startsAt, setStartsAt] = useState(() =>
+    session ? toDateTimeLocalValue(new Date(session.starts_at)) : tomorrowAtSix(),
+  )
+  const [duration, setDuration] = useState(String(session?.duration_minutes ?? 90))
+  const [format, setFormat] = useState<SessionFormat>(session?.format ?? 'in_person')
+  const [location, setLocation] = useState(session?.location ?? '')
   const [errors, setErrors] = useState<Errors>({})
 
-  const propose = useProposeSession(thread)
+  const save = useSaveSession(target, session?.id)
+  const copy = COPY[target.kind]
+  const editing = session !== undefined
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     const next: Errors = {}
     if (!title.trim()) next.title = 'Add a short title'
-    if (!startsAt || new Date(startsAt).getTime() <= Date.now()) next.startsAt = 'Pick a time in the future'
+    if (!startsAt || new Date(startsAt).getTime() <= Date.now()) {
+      next.startsAt = 'Pick a time in the future'
+    }
     setErrors(next)
     if (Object.keys(next).length > 0) return
-    propose.mutate(
+    save.mutate(
       {
         title: title.trim(),
         starts_at: new Date(startsAt).toISOString(),
@@ -66,9 +85,10 @@ export function ProposeSessionForm({ thread, defaultTitle, onDone }: ProposeSess
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h3 className={styles.heading}>
-        {thread.kind === 'group' ? 'Schedule a group session' : 'Propose a study session'}
-      </h3>
+      <h3 className={styles.heading}>{editing ? 'Edit session' : copy.heading}</h3>
+      {editing && target.kind === 'connection' && session.status === 'accepted' && (
+        <p className={styles.note}>Your partner will be asked to confirm the new plan.</p>
+      )}
       <TextField
         title="What will you study?"
         placeholder="e.g. Databases midterm prep"
@@ -95,7 +115,7 @@ export function ProposeSessionForm({ thread, defaultTitle, onDone }: ProposeSess
         <SelectField
           title="Duration"
           placeholder="Duration"
-          options={DURATION_OPTIONS}
+          options={durationOptions(Number(duration))}
           value={duration}
           onChange={setDuration}
         />
@@ -122,17 +142,17 @@ export function ProposeSessionForm({ thread, defaultTitle, onDone }: ProposeSess
         value={location}
         onChange={setLocation}
       />
-      {propose.isError && (
+      {save.isError && (
         <p className={styles.error} role="alert">
-          {errorMessage(propose.error)}
+          {errorMessage(save.error)}
         </p>
       )}
       <div className={styles.actions}>
         <Button variant="ghost" size="md" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit" size="md" disabled={propose.isPending}>
-          {propose.isPending ? 'Sending…' : thread.kind === 'group' ? 'Schedule' : 'Send proposal'}
+        <Button type="submit" size="md" disabled={save.isPending}>
+          {save.isPending ? 'Saving…' : editing ? 'Save changes' : copy.submit}
         </Button>
       </div>
     </form>

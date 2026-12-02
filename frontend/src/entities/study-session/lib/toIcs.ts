@@ -17,7 +17,8 @@ function fold(line: string): string {
   return parts.join('\r\n ')
 }
 
-export function toIcs(session: StudySession, withWhom: string): string {
+/** `withWhom` is the partner or group; null for a personal session. */
+export function toIcs(session: StudySession, withWhom: string | null): string {
   const where = [session.format === 'online' ? 'Online' : 'In person', session.location]
     .filter(Boolean)
     .join(' · ')
@@ -32,7 +33,7 @@ export function toIcs(session: StudySession, withWhom: string): string {
     `DTSTART:${icsDate(new Date(session.starts_at))}`,
     `DTEND:${icsDate(sessionEndsAt(session))}`,
     `SUMMARY:${escape(session.title)}`,
-    `DESCRIPTION:${escape(`Study session with ${withWhom} (StudyBuddy)`)}`,
+    `DESCRIPTION:${escape(withWhom ? `Study session with ${withWhom} (StudyBuddy)` : 'Personal study session (StudyBuddy)')}`,
     `LOCATION:${escape(where)}`,
     'BEGIN:VALARM',
     'TRIGGER:-PT1H',
@@ -45,7 +46,7 @@ export function toIcs(session: StudySession, withWhom: string): string {
   return lines.map(fold).join('\r\n') + '\r\n'
 }
 
-export function downloadIcs(session: StudySession, withWhom: string): void {
+export function downloadIcs(session: StudySession, withWhom: string | null): void {
   const blob = new Blob([toIcs(session, withWhom)], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

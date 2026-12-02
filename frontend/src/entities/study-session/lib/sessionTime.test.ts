@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StudySession } from '../model/types'
 import { isSessionInProgress, isSessionSoon, sessionEndsAt } from './sessionTime'
-import { sessionHost } from './sessionHost'
+import { isPersonalSession, sessionTarget } from './sessionHost'
 
 const NOW = Date.parse('2026-11-24T12:00:00Z')
 const HOUR = 3_600_000
@@ -43,11 +43,15 @@ describe('session time', () => {
     expect(isSessionSoon(started, NOW)).toBe(true)
   })
 
-  it('knows whether it belongs to a chat or a group', () => {
-    expect(sessionHost(session())).toEqual({ kind: 'connection', id: 7 })
-    expect(sessionHost(session({ connection_id: null, group_id: 3 }))).toEqual({
+  it('knows whether it belongs to a chat, a group or only to its planner', () => {
+    expect(sessionTarget(session())).toEqual({ kind: 'connection', id: 7 })
+    expect(sessionTarget(session({ connection_id: null, group_id: 3 }))).toEqual({
       kind: 'group',
       id: 3,
     })
+    const personal = session({ connection_id: null, group_id: null })
+    expect(sessionTarget(personal)).toEqual({ kind: 'personal' })
+    expect(isPersonalSession(personal)).toBe(true)
+    expect(isPersonalSession(session())).toBe(false)
   })
 })

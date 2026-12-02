@@ -1,4 +1,4 @@
-import { postJson, request } from '@/shared/api'
+import { postJson, putJson, request } from '@/shared/api'
 import type {
   SessionScope,
   StudySession,
@@ -6,12 +6,21 @@ import type {
   StudySessionListItem,
 } from '../model/types'
 
-/** Where a session is planned: a one-to-one chat or a study group. */
-export type SessionHost = { kind: 'connection' | 'group'; id: number }
+/** Where a session is planned: a one-to-one chat, a study group, or just for oneself. */
+export type SessionTarget = { kind: 'connection' | 'group'; id: number } | { kind: 'personal' }
 
-export function proposeSession(host: SessionHost, dto: StudySessionDto): Promise<StudySession> {
-  const base = host.kind === 'group' ? 'groups' : 'connections'
-  return postJson<StudySession>(`/${base}/${host.id}/sessions`, dto)
+export function createSession(target: SessionTarget, dto: StudySessionDto): Promise<StudySession> {
+  if (target.kind === 'personal') return postJson<StudySession>('/sessions', dto)
+  const base = target.kind === 'group' ? 'groups' : 'connections'
+  return postJson<StudySession>(`/${base}/${target.id}/sessions`, dto)
+}
+
+export function updateSession(sessionId: number, dto: StudySessionDto): Promise<StudySession> {
+  return putJson<StudySession>(`/sessions/${sessionId}`, dto)
+}
+
+export function deleteSession(sessionId: number): Promise<void> {
+  return request<void>(`/sessions/${sessionId}`, { method: 'DELETE' })
 }
 
 export function listSessions(scope: SessionScope): Promise<StudySessionListItem[]> {

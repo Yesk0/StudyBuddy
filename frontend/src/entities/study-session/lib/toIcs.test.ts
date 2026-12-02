@@ -34,6 +34,12 @@ describe('toIcs', () => {
     expect(lines).toContain('LOCATION:In person · Library\\, room 204')
   })
 
+  it('names the partner, or says the session is personal', () => {
+    expect(lines).toContain('DESCRIPTION:Study session with Bob Marley (StudyBuddy)')
+    const personal = toIcs({ ...session, connection_id: null }, null).split('\r\n')
+    expect(personal).toContain('DESCRIPTION:Personal study session (StudyBuddy)')
+  })
+
   it('folds long lines to stay within the format limit', () => {
     const long = toIcs({ ...session, title: 'x'.repeat(200) }, 'Bob')
     for (const line of long.split('\r\n')) expect(line.length).toBeLessThanOrEqual(75)
