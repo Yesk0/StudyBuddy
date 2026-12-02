@@ -15,10 +15,11 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.exceptions import AppError, NotFoundError
+from app.core import hooks
 from app.core.config import settings
 from app.core.database import SessionFactory
 from app.core.time import as_utc, utcnow
-from app.modules.bots import replies, repository
+from app.modules.bots import adaptation, replies, repository
 from app.modules.bots.personas import GROUPS, PERSONAS, POSTS, Persona
 from app.modules.chat import service as chat
 from app.modules.chat.models import Connection
@@ -58,11 +59,36 @@ Bots = dict[int, Bot]
 
 
 async def load_bots(session: AsyncSession) -> Bots:
+    """Community students (from personas.py) and every student's personal candidates."""
+    users = await repository.list_bots(session)
+    personal = await profiles.list_profiles(
+        session, [user.id for user in users if user.bot_owner_id is not None]
+    )
+    bots: Bots = {}
+    for user in users:
+        if user.bot_owner_id is None and user.email in PERSONA_BY_EMAIL:
+            bots[user.id] = Bot(user, PERSONA_BY_EMAIL[user.email])
+        elif user.id in personal:
+            bots[user.id] = Bot(user, adaptation.persona_of(user, personal[user.id]))
+    return bots
+
+
+def own_candidates(bots: Bots, owner_id: int) -> dict[int, Bot]:
+    """The personal candidates of one student, by type (1 = best fit)."""
     return {
-        user.id: Bot(user, PERSONA_BY_EMAIL[user.email])
-        for user in await repository.list_bots(session)
-        if user.email in PERSONA_BY_EMAIL
+        bot.user.bot_slot: bot
+        for bot in bots.values()
+        if bot.user.bot_owner_id == owner_id and bot.user.bot_slot is not None
     }
+
+
+async def adapt_candidates(session: AsyncSession, owner: User) -> None:
+    """Profile-saved handler: the student's five candidates follow the new profile."""
+    await adaptation.adapt_for(session, owner)
+
+
+def enable_adaptation() -> None:
+    hooks.on_profile_saved(adapt_candidates)
 
 
 # --- Seeding ---------------------------------------------------------------------------------
@@ -135,7 +161,8 @@ async def _retire(session: AsyncSession) -> None:
     a conversation.
     """
     for user in await repository.list_bots(session):
-        if user.email in PERSONA_BY_EMAIL:
+        # Personal candidates belong to their student and are kept up to date by adaptation.
+        if user.email in PERSONA_BY_EMAIL or user.bot_owner_id is not None:
             continue
         if await repository.has_real_contacts(session, user.id):
             logger.warning("Kept retired virtual student %s: students interact with it", user.id)
@@ -174,7 +201,11 @@ async def seed(session: AsyncSession) -> int:
     Returns the number of students created.
     """
     await _retire(session)
-    existing = {bot.persona.key: bot.user for bot in (await load_bots(session)).values()}
+    existing = {
+        bot.persona.key: bot.user
+        for bot in (await load_bots(session)).values()
+        if bot.user.bot_owner_id is None
+    }
     by_key = dict(existing)
     for persona in PERSONAS:
         if persona.key not in by_key:
@@ -182,6 +213,9 @@ async def seed(session: AsyncSession) -> int:
         await profiles.upsert_profile(session, by_key[persona.key], _profile_of(persona))
     await _retire_content(session, by_key)
     await _seed_content(session, by_key)
+    # Students who signed up before candidates existed (or while they were off) get theirs.
+    for student in await repository.students_with_profile(session):
+        await adaptation.adapt_for(session, student)
     return len(by_key) - len(existing)
 
 
@@ -293,14 +327,33 @@ async def _send_request(
     )
 
 
+# Who reacts first among a student's candidates; the best fit (type 1) is left for the
+# student to contact, so a request from them never meets one already on its way.
+REACTION_ORDER = (2, 3, 4, 1)
+
+
+def _reacting_candidate(
+    candidates: dict[int, Bot], course: str | None
+) -> tuple[Bot, str | None] | None:
+    ordered = [candidates[slot] for slot in REACTION_ORDER if slot in candidates]
+    for bot in ordered:
+        if course is None or course in bot.persona.courses:
+            return bot, course or (bot.persona.courses[0] if bot.persona.courses else None)
+    return (ordered[0], course) if ordered else None
+
+
 async def _comment_post(
     session: AsyncSession, bots: Bots, post_id: int, author_id: int, course_id: int | None
 ) -> None:
     course = (
         (await profiles.course_names(session, [course_id])).get(course_id) if course_id else None
     )
-    match = await _best_bot_for(session, bots, author_id)
-    bot = match[0] if match else bots[sorted(bots)[post_id % len(bots)]]
+    own = _reacting_candidate(own_candidates(bots, author_id), course)
+    community = {i: b for i, b in bots.items() if b.user.bot_owner_id is None}
+    match = (own[0], own[1] or "") if own else await _best_bot_for(session, community, author_id)
+    if match is None and not community:
+        return
+    bot = match[0] if match else community[sorted(community)[post_id % len(community)]]
     await forum.add_comment(session, bot.user, post_id, replies.forum_comment(course))
     # Already partners or a request is pending: the comment alone is enough.
     await _attempt(
@@ -319,11 +372,41 @@ async def _greet(session: AsyncSession, bots: Bots, connection_id: int) -> None:
 
 
 async def _invite(session: AsyncSession, bots: Bots, student_id: int) -> None:
-    match = await _best_bot_for(session, bots, student_id)
+    """A strong but not the best fit writes first; the best fit waits for the student."""
+    candidates = own_candidates(bots, student_id)
+    candidate = candidates.get(2)
+    if candidate is None:
+        return
+    match = await _best_bot_for(session, {candidate.user.id: candidate}, student_id)
     if match is not None:
         bot, course = match
         message = replies.invitation(bot.persona, course)
         await _send_request(session, bot, student_id, course, message)
+
+
+async def _ask_to_join(session: AsyncSession, bots: Bots, group_id: int) -> None:
+    """One of the owner's candidates who takes the course asks to join the student's group."""
+    group = await groups.get_group(session, group_id)
+    course = (await profiles.course_names(session, [group.course_id])).get(group.course_id)
+    candidates = own_candidates(bots, group.owner_id)
+    takers = [
+        candidates[slot]
+        for slot in (1, *REACTION_ORDER)
+        if slot in candidates and course in candidates[slot].persona.courses
+    ]
+    if takers:
+        await membership.request_to_join(
+            session, takers[0].user, group_id, replies.join_request(takers[0].persona, course)
+        )
+
+
+async def _greet_group(session: AsyncSession, bots: Bots, group_id: int, bot_id: int) -> None:
+    group = await groups.get_group(session, group_id)
+    course = (await profiles.course_names(session, [group.course_id])).get(group.course_id)
+    bot = bots[bot_id]
+    await groups.send_group_message(
+        session, bot.user, group_id, replies.joined_group(bot.persona, course)
+    )
 
 
 async def act(session: AsyncSession, now: datetime | None = None) -> int:
@@ -353,6 +436,11 @@ async def act(session: AsyncSession, now: datetime | None = None) -> int:
         jobs.append(_comment_post(session, bots, post.id, post.author_id, post.course_id))
     for profile in await repository.students_without_bot_contact(session, bots, now - INVITE_DELAY):
         jobs.append(_invite(session, bots, profile.user_id))
+    for group in await repository.groups_awaiting_candidate(session, now - INVITE_DELAY):
+        jobs.append(_ask_to_join(session, bots, group.id))
+    for group_id, bot_id in await repository.silent_candidate_members(session):
+        if bot_id in bots:
+            jobs.append(_greet_group(session, bots, group_id, bot_id))
 
     done = 0
     for job in jobs:

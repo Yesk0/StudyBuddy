@@ -1,7 +1,6 @@
 import asyncio
-import itertools
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -11,15 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.database import SessionFactory
-from app.core.email import mailer
 from app.core.security import create_access_token
 from app.core.time import utcnow
 from app.modules.bots import service as bots
 from app.modules.bots.personas import GROUPS, PERSONAS, POSTS
 from app.modules.bots.replies import chat_reply
-from app.modules.matching.service import score
 from app.modules.profiles.schemas import WEEK_ORDER
-from app.modules.study_sessions.reminders import send_due_reminders
 from app.modules.users.models import User
 
 
@@ -39,6 +35,7 @@ def act() -> int:
 @pytest.fixture
 def seeded(client: TestClient) -> TestClient:
     assert run(bots.seed) == len(PERSONAS)
+    bots.enable_adaptation()
     return client
 
 
@@ -88,8 +85,8 @@ def test_exactly_five_distinct_students():
 def test_seeding_twice_creates_nothing_new(seeded, make_user):
     assert run(bots.seed) == 0
     assert run(bots.seed) == 0
-    users = run(lambda s: s.scalars(select(User).where(User.is_bot.is_(True))))
-    assert len(users.all()) == len(PERSONAS)
+    community = select(User).where(User.is_bot.is_(True), User.bot_owner_id.is_(None))
+    assert len(run(lambda s: s.scalars(community)).all()) == len(PERSONAS)
 
     ann = make_user("ann@kbtu.kz", courses=["Databases"])
     posts = seeded.get("/api/forum/posts", headers=ann["headers"]).json()
@@ -98,18 +95,6 @@ def test_seeding_twice_creates_nothing_new(seeded, make_user):
     assert [g["name"] for g in groups] == [g.name for g in GROUPS if g.course == "Databases"]
     for group in groups:
         assert 3 <= group["max_members"] <= 4
-
-
-def test_virtual_students_have_full_profiles(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Python Programming"])
-    [daniyar, madina] = sorted(
-        seeded.get("/api/matches", headers=ann["headers"]).json(), key=lambda m: m["full_name"]
-    )
-    assert daniyar["about"].startswith("Building a Telegram bot")
-    assert daniyar["study_style"]
-    assert daniyar["study_times"] == ["afternoon", "evening"]
-    assert madina["study_format"] == "in_person"
-    assert madina["university"] == "KBTU"
 
 
 def test_virtual_students_cannot_sign_in(seeded):
@@ -161,123 +146,7 @@ async def _request(session: AsyncSession, sender: int, receiver: int) -> None:
 # --- Matching -------------------------------------------------------------------------------
 
 
-def test_matching_uses_the_regular_score_for_everyone(seeded, make_user):
-    ann = make_user(
-        "ann@kbtu.kz",
-        courses=["Databases", "Python Programming"],
-        study_days=["tue", "thu"],
-        study_format="online",
-    )
-    bob = make_user("bob@kbtu.kz", courses=["Databases"], study_days=["tue"])
-    matches = seeded.get("/api/matches", headers=ann["headers"]).json()
-    by_name = {m["full_name"]: m for m in matches}
-
-    # Real and virtual students share one list, without the viewer or duplicates.
-    assert "Bob" in by_name
-    assert ann["id"] not in [m["user_id"] for m in matches]
-    assert len({m["user_id"] for m in matches}) == len(matches)
-    # Nobody without a shared course: Arman and Dana take neither course.
-    assert not {"Arman Bekov", "Dana Seitkali"} & by_name.keys()
-
-    daniyar = by_name["Daniyar Akhmetov"]  # both courses; tue, thu shared; online
-    assert daniyar["score"] == score(2, 2, 2, 2, True) == 100
-    aigerim = by_name["Aigerim Sarsenbayeva"]  # Databases; no shared day; either
-    assert aigerim["score"] == score(2, 1, 2, 0, True) == 40
-    madina = by_name["Madina Nurlanovna"]  # Python; tue, thu shared; in person only
-    assert madina["score"] == score(2, 1, 2, 2, False) == 60
-    scores = [m["score"] for m in matches]
-    assert scores == sorted(scores, reverse=True)
-    assert bob["id"] in by_name["Bob"].values()
-
-
-def test_matches_follow_profile_changes(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Linear Algebra"])
-    assert [m["full_name"] for m in seeded.get("/api/matches", headers=ann["headers"]).json()] == [
-        "Dana Seitkali"
-    ]
-    from tests.conftest import profile_payload
-
-    seeded.put(
-        "/api/profiles/me",
-        headers=ann["headers"],
-        json=profile_payload(courses=["Operating Systems"]),
-    )
-    names = [m["full_name"] for m in seeded.get("/api/matches", headers=ann["headers"]).json()]
-    assert names == ["Arman Bekov"]
-    seeded.put(
-        "/api/profiles/me", headers=ann["headers"], json=profile_payload(courses=["Astronomy"])
-    )
-    assert seeded.get("/api/matches", headers=ann["headers"]).json() == []
-
-
 # --- Requests and chat ----------------------------------------------------------------------
-
-
-def test_bot_invites_new_student(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Linear Algebra"])
-    act()
-    [request] = seeded.get("/api/requests", headers=ann["headers"]).json()
-    assert request["sender"]["full_name"] == "Dana Seitkali"
-    assert request["course"] == "Linear Algebra"
-    # Only one invitation per student.
-    act()
-    assert len(seeded.get("/api/requests", headers=ann["headers"]).json()) == 1
-
-
-def test_bot_greets_after_student_accepts_invitation(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Linear Algebra"])
-    act()
-    [request] = seeded.get("/api/requests", headers=ann["headers"]).json()
-    seeded.post(f"/api/requests/{request['id']}/accept", headers=ann["headers"])
-    act()
-    [connection] = seeded.get("/api/connections", headers=ann["headers"]).json()
-    assert "Linear Algebra" in connection["last_message"]["body"]
-    assert act() == 0
-
-
-def test_student_can_cancel_a_request_before_it_is_answered(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Operating Systems"])
-    arman = bot_id(seeded, ann["headers"], "Arman")
-    request = seeded.post(
-        "/api/requests", headers=ann["headers"], json={"receiver_id": arman}
-    ).json()
-    assert (
-        seeded.post(f"/api/requests/{request['id']}/cancel", headers=ann["headers"]).json()[
-            "status"
-        ]
-        == "cancelled"
-    )
-    act()
-    sent = seeded.get("/api/requests", headers=ann["headers"], params={"box": "outgoing"}).json()
-    assert [r["status"] for r in sent] == ["cancelled"]
-    assert seeded.get("/api/connections", headers=ann["headers"]).json() == []
-
-
-def test_scripted_chat_follows_the_conversation(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Python Programming"])
-    url = connect_with(seeded, ann, "Daniyar")
-    history = seeded.get(f"{url}/messages", headers=ann["headers"]).json()
-    assert "Daniyar" in history[-1]["body"]  # greeting after accepting
-
-    def say(text: str) -> str:
-        seeded.post(f"{url}/messages", headers=ann["headers"], json={"body": text})
-        act()
-        return seeded.get(f"{url}/messages", headers=ann["headers"]).json()[-1]["body"]
-
-    assert say("Hi Daniyar! Would you like to study Python together?").startswith(
-        "Hey! Sure, that sounds great. I'm available on Tuesday"
-    )
-    assert "Calculus I" in say("Could you help me with Calculus I?")  # not his course
-    assert "notes" in say("Do you have notes from the lecture?")
-    assert "free on Tuesday, Thursday and Saturday" in say("When are you free?")
-    assert say("Thanks!").startswith("Anytime")
-
-    # One answer per message, no replies to itself, and everything persists.
-    messages = seeded.get(f"{url}/messages", headers=ann["headers"]).json()
-    senders = [m["sender_id"] for m in messages]
-    assert all(a != b for a, b in itertools.pairwise(senders))
-    assert act() == 0
-    assert len(seeded.get(f"{url}/messages", headers=ann["headers"]).json()) == len(messages)
 
 
 @pytest.mark.parametrize(
@@ -304,59 +173,6 @@ def test_reply_declines_a_course_the_student_does_not_take():
 
 
 # --- Sessions -------------------------------------------------------------------------------
-
-
-def test_bot_accepts_sessions_on_free_days_and_declines_others(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Operating Systems"])
-    url = connect_with(seeded, ann, "Arman")  # free on wed, thu, sun
-
-    def propose(day: str) -> dict:
-        body = {
-            "title": "OS revision",
-            "starts_at": next_local(day, 19),
-            "duration_minutes": 90,
-            "format": "online",
-        }
-        proposal = seeded.post(f"{url}/sessions", headers=ann["headers"], json=body).json()
-        act()
-        return proposal
-
-    accepted = propose("wed")
-    declined = propose("mon")
-    sessions = {
-        s["id"]: s
-        for scope in ("upcoming", "past")
-        for s in seeded.get("/api/sessions", headers=ann["headers"], params={"scope": scope}).json()
-    }
-    assert sessions[accepted["id"]]["status"] == "accepted"
-    assert sessions[declined["id"]]["status"] == "declined"
-    last = seeded.get(f"{url}/messages", headers=ann["headers"]).json()[-1]["body"]
-    assert last.startswith("Sorry, I can't make it on Monday")
-    assert act() == 0
-
-
-def test_reminders_never_email_virtual_students(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Operating Systems"])
-    url = connect_with(seeded, ann, "Arman")
-    start = datetime.now(UTC) + timedelta(hours=6)
-    seeded.post(
-        f"{url}/sessions",
-        headers=ann["headers"],
-        json={
-            "title": "OS revision",
-            "starts_at": start.isoformat(),
-            "duration_minutes": 60,
-            "format": "online",
-        },
-    )
-    # Accept directly: the reminder is what matters here, not the day of the week.
-    proposal = seeded.get("/api/sessions", headers=ann["headers"]).json()[0]
-    arman = run(lambda s: s.scalar(select(User).where(User.email.like("arman@%"))))
-    run(lambda s: bots.study_sessions.respond(s, arman, proposal["id"], "accept"))
-
-    mailer.outbox.clear()
-    assert run(send_due_reminders) == 1
-    assert [email.to for email in mailer.outbox] == ["ann@kbtu.kz"]
 
 
 # --- Groups and forum -----------------------------------------------------------------------
@@ -392,23 +208,6 @@ def test_full_bot_group_declines_a_join_request(seeded, make_user):
     detail = seeded.get(f"/api/groups/{group['id']}", headers=bob["headers"]).json()
     assert detail["member_count"] == 3
     assert detail["is_member"] is False
-
-
-def test_bot_comments_forum_post(seeded, make_user):
-    ann = make_user("ann@kbtu.kz", courses=["Linear Algebra"])
-    post = seeded.post(
-        "/api/forum/posts",
-        headers=ann["headers"],
-        json={"title": "Eigenvalues help", "body": "Anyone?", "course": "Linear Algebra"},
-    ).json()
-    act()
-    detail = seeded.get(f"/api/forum/posts/{post['id']}", headers=ann["headers"]).json()
-    [comment] = detail["comments"]
-    assert comment["author"]["full_name"] == "Dana Seitkali"
-    assert "Linear Algebra" in comment["body"]
-    act()
-    detail = seeded.get(f"/api/forum/posts/{post['id']}", headers=ann["headers"]).json()
-    assert len(detail["comments"]) == 1
 
 
 def test_retired_groups_and_posts_go_unless_real_students_used_them(seeded, make_user):

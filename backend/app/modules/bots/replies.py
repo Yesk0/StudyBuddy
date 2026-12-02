@@ -170,3 +170,16 @@ def forum_comment(course: str | None) -> str:
             "let's practice together!"
         )
     return "Interesting! I've sent you a study request, let's talk in the chat."
+
+
+def join_request(persona: Persona, course: str | None) -> str:
+    topic = f" for {course}" if course else ""
+    return f"Hi! I'm {persona.first_name}, I'd love to prepare{topic} with your group."
+
+
+def joined_group(persona: Persona, course: str | None) -> str:
+    topic = f"{course} " if course else ""
+    return (
+        f"Thanks for adding me! Happy to work on {topic}together. "
+        f"I'm usually free on {availability(persona)}."
+    )

@@ -273,3 +273,66 @@ async def post_has_real_comments(session: AsyncSession, post_id: int) -> bool:
         .limit(1)
     )
     return found is not None
+
+
+async def personal_bots(session: AsyncSession, owner_id: int) -> Sequence[User]:
+    return (
+        await session.scalars(
+            select(User).where(User.bot_owner_id == owner_id).order_by(User.bot_slot)
+        )
+    ).all()
+
+
+async def students_with_profile(session: AsyncSession) -> Sequence[User]:
+    """Real students who filled in their profile."""
+    return (
+        await session.scalars(
+            select(User)
+            .join(Profile, Profile.user_id == User.id)
+            .where(User.is_bot.is_(False))
+            .order_by(User.id)
+        )
+    ).all()
+
+
+async def groups_awaiting_candidate(
+    session: AsyncSession, before: datetime
+) -> Sequence[StudyGroup]:
+    """Groups of real students with a free spot that none of the owner's candidates
+    has joined or asked to join yet."""
+    owner_candidates = select(User.id).where(User.bot_owner_id == StudyGroup.owner_id)
+    asked = exists().where(
+        GroupJoinRequest.group_id == StudyGroup.id,
+        GroupJoinRequest.user_id.in_(owner_candidates),
+    )
+    joined = exists().where(
+        GroupMember.group_id == StudyGroup.id, GroupMember.user_id.in_(owner_candidates)
+    )
+    members = select(func.count()).where(GroupMember.group_id == StudyGroup.id).scalar_subquery()
+    real_owner = select(User.id).where(User.is_bot.is_(False))
+    return (
+        await session.scalars(
+            select(StudyGroup).where(
+                StudyGroup.owner_id.in_(real_owner),
+                StudyGroup.created_at <= before,
+                members < StudyGroup.max_members,
+                ~asked,
+                ~joined,
+            )
+        )
+    ).all()
+
+
+async def silent_candidate_members(session: AsyncSession) -> Sequence[tuple[int, int]]:
+    """(group id, candidate id) for candidates who joined their owner's group and haven't
+    written in its chat yet."""
+    wrote = exists().where(
+        Message.group_id == GroupMember.group_id, Message.sender_id == GroupMember.user_id
+    )
+    rows = await session.execute(
+        select(GroupMember.group_id, GroupMember.user_id)
+        .join(User, User.id == GroupMember.user_id)
+        .join(StudyGroup, StudyGroup.id == GroupMember.group_id)
+        .where(User.bot_owner_id == StudyGroup.owner_id, ~wrote)
+    )
+    return [(group_id, user_id) for group_id, user_id in rows]

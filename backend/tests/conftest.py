@@ -21,6 +21,7 @@ os.environ["BOTS_ENABLED"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.core import hooks  # noqa: E402
 from app.core.database import engine  # noqa: E402
 from app.core.email import mailer  # noqa: E402
 from app.core.rate_limit import limiter  # noqa: E402
@@ -39,6 +40,7 @@ def client() -> Iterator[TestClient]:
     asyncio.run(_reset_schema())
     mailer.outbox.clear()
     limiter.reset()
+    hooks.clear_profile_saved()
     with TestClient(app) as test_client:
         yield test_client
     TEST_DB.unlink(missing_ok=True)

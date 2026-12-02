@@ -211,3 +211,89 @@ POSTS: tuple[SeedPost, ...] = (
         comments=(("madina", "This is great, the Bayes part is exactly what I needed."),),
     ),
 )
+
+
+# --- Personal study-partner candidates ------------------------------------------------------
+#
+# Every real student gets five candidates of their own, one of each type below. Their courses,
+# days and format are adapted to that student (see adaptation.py); names, majors and manners
+# come from here. Names differ from the community students above, so lists never show twins.
+
+
+@dataclass(frozen=True)
+class CandidateType:
+    slot: int
+    # Target range of the regular matching score; reached by choosing what to share.
+    score_range: tuple[int, int] | None
+    names: tuple[str, ...]
+    # None: the same major and year as the student (the best fit studies the same thing).
+    major: str | None
+    year_offset: int
+    about: str
+    style: str
+
+
+CANDIDATE_TYPES: tuple[CandidateType, ...] = (
+    CandidateType(
+        slot=1,
+        score_range=(85, 100),
+        names=("Aliya Mukhametova", "Nurlan Seitkazy", "Kamila Zhakupova", "Yerlan Abdrakhmanov"),
+        major=None,
+        year_offset=0,
+        about="Keeps a steady weekly study rhythm and runs the course group chat.",
+        style="I like to agree on a short plan for every session and stick to it",
+    ),
+    CandidateType(
+        slot=2,
+        score_range=(70, 85),
+        names=("Timur Bekzhanov", "Asel Nurpeisova", "Sanzhar Omarov", "Dariga Ismailova"),
+        major="Software Engineering",
+        year_offset=1,
+        about="Hackathons, side projects on GitHub and a lot of coffee.",
+        style="Short focused sessions with a shared screen work best for me",
+    ),
+    CandidateType(
+        slot=3,
+        score_range=(45, 70),
+        names=("Zhanel Kassymova", "Bekzat Tulegenov", "Ainur Sadykova", "Miras Akhmediyarov"),
+        major="Information Systems",
+        year_offset=0,
+        about="Debate club member; enjoys explaining theory with real examples.",
+        style="I prefer whiteboard sessions in the library where we take turns solving problems",
+    ),
+    CandidateType(
+        slot=4,
+        score_range=(25, 50),
+        names=("Yerasyl Nurtay", "Togzhan Baimukhanova", "Alikhan Zhunusov", "Saule Kenzhebekova"),
+        major="Applied Mathematics",
+        year_offset=-1,
+        about="Into data visualisation and chess; tutors first-year students.",
+        style="I make summary notes and flashcards and like to quiz each other",
+    ),
+    CandidateType(
+        slot=5,
+        # Shares no course on purpose, so matching never lists them (the project's rule).
+        score_range=None,
+        names=("Nursultan Abenov", "Aruzhan Tokhtarova", "Dias Karimov", "Inkar Amanova"),
+        major="Economics",
+        year_offset=1,
+        about="Finance club, case championships and a little bit of photography.",
+        style="I learn best by teaching: give me a topic and I'll prepare a mini lecture",
+    ),
+)
+
+# Courses a candidate may take besides the shared ones, when the student doesn't take them.
+FILLER_COURSES: tuple[str, ...] = (
+    "Physics I",
+    "English for Academic Purposes",
+    "History of Kazakhstan",
+    "Computer Networks",
+    "Operating Systems",
+    "Probability and Statistics",
+    "Web Development",
+    "Discrete Mathematics",
+    "Linear Algebra",
+    "Philosophy",
+    "Microeconomics",
+    "Technical Writing",
+)

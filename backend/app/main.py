@@ -14,7 +14,7 @@ from app.common.exceptions import AppError
 from app.core.config import settings
 from app.core.database import SessionFactory
 from app.modules.auth.router import router as auth_router
-from app.modules.bots.service import run_bot_loop
+from app.modules.bots.service import enable_adaptation, run_bot_loop
 from app.modules.chat.router import router as chat_router
 from app.modules.forum.router import router as forum_router
 from app.modules.groups.router import router as groups_router
@@ -28,6 +28,9 @@ from app.modules.study_sessions.router import router as sessions_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if settings.bots_enabled:
+        # Each student's personal candidates follow every saved profile.
+        enable_adaptation()
     loops = [
         loop
         for enabled, loop in (
