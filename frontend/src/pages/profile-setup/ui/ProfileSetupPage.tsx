@@ -33,7 +33,7 @@ export function ProfileSetupPage() {
   const [alreadyHasProfile] = useState(() => viewer?.has_profile ?? false)
 
   if (!viewer) return <PageLoader />
-  if (alreadyHasProfile) return <Navigate to={ROUTES.matches} replace />
+  if (alreadyHasProfile) return <Navigate to={ROUTES.dashboard} replace />
   return <Wizard initialDraft={{ ...EMPTY_PROFILE_DRAFT, email: viewer.email }} />
 }
 

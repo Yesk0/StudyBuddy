@@ -1,4 +1,4 @@
-import { Check, PartyPopper } from 'lucide-react'
+import { Check, CircleCheckBig } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useNavigate } from 'react-router'
 import { ROUTES } from '@/shared/config'
@@ -13,8 +13,8 @@ export function ProfileReady({ onEdit }: { onEdit: () => void }) {
     <FormCard
       title="Your profile is ready"
       subtitle="You’re all set to find your first study partner."
-      submitLabel="Find study partners"
-      onSubmit={() => navigate(ROUTES.matches)}
+      submitLabel="Go to my dashboard"
+      onSubmit={() => navigate(ROUTES.dashboard)}
       footerStart={
         <Button variant="ghost" size="md" onClick={onEdit}>
           Edit profile
@@ -25,9 +25,9 @@ export function ProfileReady({ onEdit }: { onEdit: () => void }) {
         className={styles.badge}
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       >
-        <PartyPopper size={40} aria-hidden="true" />
+        <CircleCheckBig size={30} aria-hidden="true" />
       </motion.div>
       <h2 className={styles.heading}>Nice work!</h2>
       <p className={styles.text}>

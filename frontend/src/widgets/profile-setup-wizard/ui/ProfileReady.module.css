@@ -1,55 +1,53 @@
 .badge {
   display: grid;
   place-items: center;
-  width: 96px;
-  height: 96px;
-  margin: 8px auto 0;
-  border-radius: 30px;
-  background: var(--gradient-brand);
-  box-shadow: var(--shadow-lg);
-  color: #fff;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 16px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .heading {
-  margin-top: 28px;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 32px;
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
   text-align: center;
   color: var(--color-text);
 }
 
 .text {
-  max-width: 440px;
-  margin: 10px auto 0;
-  font-size: 15px;
-  line-height: 22px;
+  max-width: 420px;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 21px;
   text-align: center;
   color: var(--color-text-muted);
 }
 
 .summary {
-  margin-top: 32px;
-  padding: 20px;
-  border: 1px solid var(--color-primary-border);
-  border-radius: 16px;
-  background: var(--gradient-soft);
+  margin-top: 28px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
 }
 
 .summaryTitle {
-  margin: 0 0 14px;
-  font-family: var(--font-sans);
+  margin: 0 0 12px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 16px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
 }
 
 .list {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -60,7 +58,6 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  font-weight: 500;
   line-height: 18px;
   color: var(--color-text);
 }
@@ -68,8 +65,8 @@
 .check {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--color-success);
   color: #fff;

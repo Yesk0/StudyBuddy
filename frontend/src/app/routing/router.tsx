@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { LoginPage, RegisterPage } from '@/pages/auth'
 import { ChatsPage } from '@/pages/chats'
+import { DashboardPage } from '@/pages/dashboard'
 import { ForumPage, ForumPostPage } from '@/pages/forum'
 import { GroupPage, GroupsPage } from '@/pages/groups'
 import { MatchesPage } from '@/pages/matches'
@@ -39,7 +40,8 @@ export const router = createBrowserRouter([
               {
                 element: <AppLayout />,
                 children: [
-                  { index: true, element: <MatchesPage /> },
+                  { index: true, element: <DashboardPage /> },
+                  { path: ROUTES.matches, element: <MatchesPage /> },
                   { path: ROUTES.requests, element: <RequestsPage /> },
                   { path: ROUTES.chats, element: <ChatsPage /> },
                   { path: `${ROUTES.chats}/:connectionId`, element: <ChatsPage /> },
@@ -57,5 +59,5 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  { path: '*', element: <Navigate to={ROUTES.matches} replace /> },
+  { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
 ])

@@ -13,7 +13,7 @@ export function GuestOnly() {
   const location = useLocation()
   if (token) {
     const from = (location.state as { from?: string } | null)?.from
-    return <Navigate to={from ?? ROUTES.matches} replace />
+    return <Navigate to={from ?? ROUTES.dashboard} replace />
   }
   return <Outlet />
 }
@@ -57,7 +57,7 @@ export function RequireVerified() {
 export function UnverifiedOnly() {
   const { data: viewer } = useViewer()
   if (viewer?.email_verified) {
-    return <Navigate to={viewer.has_profile ? ROUTES.matches : ROUTES.onboarding} replace />
+    return <Navigate to={viewer.has_profile ? ROUTES.dashboard : ROUTES.onboarding} replace />
   }
   return <Outlet />
 }
