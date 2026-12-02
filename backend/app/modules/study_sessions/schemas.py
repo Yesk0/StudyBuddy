@@ -20,6 +20,10 @@ class StudySessionCreate(BaseModel):
     location: str = Field(default="", max_length=200)
 
 
+# Editing takes the same fields as creating.
+StudySessionUpdate = StudySessionCreate
+
+
 class StudySessionRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -44,6 +48,6 @@ class GroupRef(BaseModel):
 
 
 class StudySessionListItem(StudySessionRead):
-    # Exactly one of these is set: the partner for pair sessions, the group for group sessions.
+    # The partner for pair sessions, the group for group sessions, neither for personal ones.
     partner: ProfileSummary | None
     group: GroupRef | None

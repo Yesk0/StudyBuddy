@@ -12,7 +12,7 @@ from app.modules.groups.service import groups_by_id
 from app.modules.profiles.service import get_summaries
 from app.modules.study_sessions import repository
 from app.modules.study_sessions.models import StudySession
-from app.modules.study_sessions.service import ACCEPTED, session_participants
+from app.modules.study_sessions.service import ACCEPTED, is_personal, session_participants
 from app.modules.users import repository as users
 
 logger = logging.getLogger(__name__)
@@ -22,7 +22,10 @@ REMIND_BEFORE = timedelta(hours=24)
 
 async def _with_whom(
     session: AsyncSession, study_session: StudySession, user_id: int, participants: list[int]
-) -> str:
+) -> str | None:
+    """Who the session is with; None for a personal session."""
+    if is_personal(study_session):
+        return None
     if study_session.group_id is not None:
         groups = await groups_by_id(session, [study_session.group_id])
         group = groups.get(study_session.group_id)
@@ -31,14 +34,15 @@ async def _with_whom(
     return ", ".join(summary.full_name for summary in names.values()) or "your study partner"
 
 
-def _reminder_text(study_session: StudySession, with_whom: str) -> tuple[str, str]:
+def _reminder_text(study_session: StudySession, with_whom: str | None) -> tuple[str, str]:
     where = "Online" if study_session.format == "online" else "In person"
     if study_session.location:
         where = f"{where} · {study_session.location}"
     when = format_local(study_session.starts_at)
+    about = f"study session with {with_whom}" if with_whom else "personal study session"
     subject = f"Reminder: {study_session.title} on {when}"
     body = (
-        f"Hi!\n\nThis is a reminder about your study session with {with_whom}.\n\n"
+        f"Hi!\n\nThis is a reminder about your {about}.\n\n"
         f"{study_session.title}\n"
         f"When: {when} ({study_session.duration_minutes} min)\n"
         f"Where: {where}\n\n"

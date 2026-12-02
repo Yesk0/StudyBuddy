@@ -7,11 +7,14 @@ from app.core.database import Base
 
 
 class StudySession(Base):
-    """A planned study meeting of a connected pair or of a study group."""
+    """A planned study meeting: of a connected pair, of a study group, or a personal one.
+
+    Personal sessions have neither a connection nor a group; they belong to `proposer_id`.
+    """
 
     __tablename__ = "study_sessions"
     __table_args__ = (
-        CheckConstraint("(connection_id IS NULL) <> (group_id IS NULL)", name="one_owner"),
+        CheckConstraint("connection_id IS NULL OR group_id IS NULL", name="at_most_one_owner"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

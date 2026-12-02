@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, or_, select, update
+from sqlalchemy import CursorResult, and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.study_sessions.models import StudySession
@@ -18,15 +18,19 @@ async def add(session: AsyncSession, study_session: StudySession) -> None:
 
 
 async def list_for(
-    session: AsyncSession, connection_ids: list[int], group_ids: list[int]
+    session: AsyncSession, user_id: int, connection_ids: list[int], group_ids: list[int]
 ) -> Sequence[StudySession]:
-    """Sessions of the given pair chats and groups."""
-    if not connection_ids and not group_ids:
-        return []
+    """Sessions of the given pair chats and groups, and the user's personal sessions."""
+    personal = and_(
+        StudySession.connection_id.is_(None),
+        StudySession.group_id.is_(None),
+        StudySession.proposer_id == user_id,
+    )
     return (
         await session.scalars(
             select(StudySession).where(
                 or_(
+                    personal,
                     StudySession.connection_id.in_(connection_ids),
                     StudySession.group_id.in_(group_ids),
                 )
