@@ -6,9 +6,10 @@ In universities like KBTU, students can have the same courses but may not know e
 
 ## Main Features
 
-* Registration with a university email confirmed by a 6-digit code
+* Registration only with a KBTU email (`@kbtu.kz`, checked on the server), confirmed by a
+  6-digit code
 * Personal dashboard: first steps, upcoming sessions, suggested partners, requests, groups and chats
-* Student profile: courses, study days and preferred format
+* Student profile: courses, study days, time of day, preferred format, interests and study style
 * Find students with the same courses, ranked by courses, days and format
 * Send and accept study requests
 * Real-time chat with matched students, with full message history
@@ -19,12 +20,13 @@ In universities like KBTU, students can have the same courses but may not know e
   delete posts, comment
 * Light and dark theme; tabs at the top on desktop and a bottom tab bar on phones
 * Pop-up notifications for new requests, accepted requests and messages
-* Demo students (bots), so the app is never empty: they accept requests, reply in chats, accept
-  sessions and group join requests, comment on forum posts and invite new students
+* A community from day one: five KBTU students run by the server take part like everyone else.
+  They show up in matches, accept requests, answer in chats with scripted replies, accept or
+  decline sessions, run study groups, write forum posts and comment on new ones
 
 ## How it works
 
-1. Create an account and confirm your university email.
+1. Create an account with your `@kbtu.kz` email and confirm it.
 2. Add your courses and the days you can study.
 3. Find students with similar courses and schedules, join a study group, or post on the forum.
 4. Send a study request.
@@ -71,21 +73,26 @@ npm run dev
 
 Open http://localhost:5173. Vite proxies `/api` (including the WebSocket) to the backend.
 
-**Demo students.** On the first start the backend creates 10 demo students (marked “Demo bot” in the
-app) with profiles, 4 study groups and 4 forum posts. They answer within a few seconds, and a new
-student gets an invitation from the best-matching bot about 10 seconds after finishing the profile.
-Nobody can sign in as a bot. Set `BOTS_ENABLED=false` to turn them off.
+**Server-run students.** Five KBTU students described in `backend/app/modules/bots/personas.py`
+live in the same database as everyone else (`users.is_bot`), so the platform works from the first
+real sign-up. The interface treats them like any other student. On every start the backend brings
+them in line with that file without duplicates: it creates missing ones, updates their profiles,
+adds the starting groups and forum posts that don't exist yet, and removes retired accounts nobody
+real has talked to. They have no password and no confirmed email: nobody can sign in as them, and
+no email (reminders included) is ever sent to them. They answer within a few seconds through the
+regular services, and a new student gets an invitation from the best match about 10 seconds after
+finishing the profile. Set `BOTS_ENABLED=false` to turn them off.
 
 **Working alone.** Everything that does not need another person works for a single student, with
-or without bots: the dashboard, the profile, personal study sessions (with reminders and calendar
+or without the server-run students: the dashboard, the profile, personal study sessions (with reminders and calendar
 export), creating a group and writing in its chat, and forum posts and comments. Pages that need
 other students (matches, requests, chats) show what to do next instead, such as copying an invite
 link.
 
 Copy `backend/.env.example` to `backend/.env`; it points email at Mailpit
 (http://localhost:8025). Without `SMTP_HOST` the verification codes are printed to the backend log
-instead. Set `SECRET_KEY` outside development, and `ALLOWED_EMAIL_DOMAINS=kbtu.kz` to accept only
-university emails.
+instead. Set `SECRET_KEY` outside development. Only `@kbtu.kz` addresses can sign up
+(`ALLOWED_EMAIL_DOMAINS`, exact domain, any letter case).
 
 ### Checks
 
@@ -145,7 +152,7 @@ Things to know about the free plans:
   `EMAIL_VERIFICATION_REQUIRED=false` instead.
 - Sign-in and sign-up are rate-limited per account and per client address (in process memory,
   which matches the single backend process).
-- Session reminders and demo-student replies happen only while the backend is awake.
+- Session reminders and the server-run students' replies happen only while the backend is awake.
 
 ## Architecture
 
@@ -199,9 +206,14 @@ with the days on which you and every member can study; groups with more common d
 confirms the university email; the app is locked until then. A background task checks every minute
 and emails each participant once when a confirmed session starts within 24 hours.
 
-**Demo students:** `modules/bots` keeps their personas, a seed step and a background loop. The loop
-only reads what waits for an answer (`bots/repository.py`) and acts through the other modules'
-services, so bots follow the same rules and send the same realtime events as real students.
+**Server-run students:** `modules/bots` keeps their personas, an idempotent sync step and a
+background loop. The loop only reads what waits for an answer (`bots/repository.py`) and acts
+through the other modules' services, so they follow the same rules (matching score, request and
+group workflows) and send the same realtime events as real students. Replies are rule-based
+(`bots/replies.py`): greetings, agreeing on a course with a concrete day and time, politely
+declining a course they don't take, materials, schedule, help; a session on a day they are not
+free is declined with their available days. They answer only the last message of a student, once,
+and never each other, so conversations can't loop.
 
 **Realtime:** each signed-in browser keeps one WebSocket open to `/api/ws`. The server pushes
 `request.*`, `message.created`, `session.updated`, `group.updated` and `forum.updated` events.
