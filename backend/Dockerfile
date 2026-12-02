@@ -16,4 +16,5 @@ COPY app ./app
 EXPOSE 8000
 
 # Single worker on purpose: WebSocket connections are tracked in process memory.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Hosting platforms such as Render pass the port in $PORT.
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

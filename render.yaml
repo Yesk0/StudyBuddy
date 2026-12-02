@@ -1,0 +1,27 @@
+# Render Blueprint for the backend (https://render.com/docs/blueprint-spec).
+# The frontend is deployed on Vercel and the database is on Neon; see README → Deployment.
+services:
+  - type: web
+    name: studybuddy-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Neon connection string (direct, not the "-pooler" host).
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      # The Vercel address, e.g. https://studybuddy.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false
+      # Free Render services cannot use the usual SMTP ports, so emails go to the service log.
+      - key: EMAIL_BACKEND
+        value: console
+      - key: ALLOWED_EMAIL_DOMAINS
+        value: ""
