@@ -9,72 +9,71 @@ import { Avatar, BotBadge, Tag, TagList } from '@/shared/ui'
 import type { MatchCandidate } from '../model/types'
 import styles from './MatchCard.module.css'
 
+/** Scores this high get the lime badge: lime marks what matters most. */
+const STRONG_MATCH = 80
+
 type MatchCardProps = {
   match: MatchCandidate
-  /** Status and buttons on the right of the row. */
+  /** Buttons at the bottom of the card. */
   actions?: ReactNode
-  /** Full-width content under the row, such as the request form. */
+  /** Content under the buttons, such as the request form. */
   below?: ReactNode
+  /** Light up the score even below the strong-match threshold (the best match of the list). */
+  highlight?: boolean
 }
 
-/** One row of the partner list: who, what you share, when, how well it fits. */
-export function MatchCard({ match, actions, below }: MatchCardProps) {
+/** Answers "why this person?" in one glance: score, shared courses and overlapping days. */
+export function MatchCard({ match, actions, below, highlight = false }: MatchCardProps) {
+  const strong = highlight || match.score >= STRONG_MATCH
   return (
-    <article className={styles.row}>
-      <div className={styles.grid}>
-        <div className={styles.person}>
-          <Avatar name={match.full_name} size={40} bot={match.is_bot} />
-          <div className={styles.identity}>
-            <h3 className={styles.name}>
-              {match.full_name}
-              {match.is_bot && <BotBadge />}
-            </h3>
-            <p className={styles.meta}>
-              {yearLabel(match.year_of_study)} · {match.major}
-            </p>
-          </div>
+    <article className={styles.card}>
+      <header className={styles.head}>
+        <Avatar name={match.full_name} size={48} bot={match.is_bot} />
+        <div className={styles.identity}>
+          <h3 className={styles.name}>
+            {match.full_name}
+            {match.is_bot && <BotBadge />}
+          </h3>
+          <p className={styles.meta}>
+            {yearLabel(match.year_of_study)} · {match.major}
+          </p>
         </div>
+        <span
+          className={cx(styles.score, strong && styles.scoreStrong)}
+          title="Based on shared courses, days and study format"
+        >
+          <strong>{match.score}%</strong>
+          <span>match</span>
+        </span>
+      </header>
 
-        <div className={styles.cell}>
-          <span className={styles.cellLabel}>Shared courses</span>
-          <TagList>
-            {match.shared_courses.map((course) => (
-              <Tag key={course} tone="selected">
-                {course}
-              </Tag>
-            ))}
-          </TagList>
-        </div>
+      <TagList aria-label="Shared courses">
+        {match.shared_courses.map((course) => (
+          <Tag key={course} tone="selected">
+            {course}
+          </Tag>
+        ))}
+      </TagList>
 
-        <div className={styles.cell}>
-          <span className={styles.cellLabel}>
-            Common days · {studyFormatLabel(match.study_format).toLowerCase()}
-          </span>
-          <div className={styles.week} aria-label={`Common days: ${match.shared_days.join(', ') || 'none'}`}>
-            {STUDY_DAY_OPTIONS.map(({ value, label }) => (
-              <span
-                key={value}
-                className={cx(styles.day, match.shared_days.includes(value) && styles.dayOn)}
-                aria-hidden="true"
-              >
-                {label[0]}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.cell} title="Based on shared courses, days and study format">
-          <span className={styles.cellLabel}>Match</span>
-          <div className={styles.score}>
-            <span className={styles.bar}>
-              <span style={{ width: `${match.score}%` }} />
+      <div className={styles.when}>
+        <div
+          className={styles.week}
+          aria-label={`Common free days: ${match.shared_days.join(', ') || 'none'}`}
+        >
+          {STUDY_DAY_OPTIONS.map(({ value, label }) => (
+            <span
+              key={value}
+              className={cx(styles.day, match.shared_days.includes(value) && styles.dayOn)}
+              aria-hidden="true"
+            >
+              {label.slice(0, 2)}
             </span>
-            <span className={styles.scoreValue}>{match.score}%</span>
-          </div>
+          ))}
         </div>
-
-        {actions && <div className={styles.actions}>{actions}</div>}
+        <span className={styles.format}>{studyFormatLabel(match.study_format)}</span>
       </div>
+
+      {actions && <div className={styles.actions}>{actions}</div>}
       {below && <div className={styles.below}>{below}</div>}
     </article>
   )

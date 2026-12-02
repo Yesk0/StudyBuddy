@@ -1,13 +1,51 @@
-.filters {
-  margin-bottom: 20px;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
 }
 
-.count {
-  margin-bottom: 10px;
+.divider {
+  align-self: center;
+  width: 1px;
+  height: 24px;
+  margin: 0 6px;
+  background: var(--color-border-strong);
+}
+
+.sort {
   font-size: 13px;
   color: var(--color-text-muted);
 }
 
-.list {
-  overflow: hidden;
+.sort strong {
+  color: var(--color-text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.wide {
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .sort {
+    display: none;
+  }
+}
+
+.note {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }

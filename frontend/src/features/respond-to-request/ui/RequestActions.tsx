@@ -10,9 +10,13 @@ type RequestActionsProps = {
   requestId: number
   /** Incoming requests can be accepted or declined; outgoing ones can be cancelled. */
   direction: 'incoming' | 'outgoing'
+  size?: 'sm' | 'lg'
+  /** Buttons share the full width of their row (cards). */
+  wide?: boolean
 }
 
-export function RequestActions({ requestId, direction }: RequestActionsProps) {
+export function RequestActions({ requestId, direction, size = 'sm', wide = false }: RequestActionsProps) {
+  const className = wide ? styles.wide : undefined
   const navigate = useNavigate()
   const respond = useRespondToRequest()
 
@@ -32,12 +36,18 @@ export function RequestActions({ requestId, direction }: RequestActionsProps) {
     <>
       {direction === 'incoming' ? (
         <>
-          <Button size="sm" disabled={respond.isPending} onClick={() => run('accept')}>
+          <Button
+            size={size}
+            className={className}
+            disabled={respond.isPending}
+            onClick={() => run('accept')}
+          >
             Accept
           </Button>
           <Button
-            size="sm"
-            variant="secondary"
+            size={size}
+            variant="danger"
+            className={className}
             disabled={respond.isPending}
             onClick={() => run('decline')}
           >
@@ -46,8 +56,9 @@ export function RequestActions({ requestId, direction }: RequestActionsProps) {
         </>
       ) : (
         <Button
-          size="sm"
+          size={size}
           variant="secondary"
+          className={className}
           disabled={respond.isPending}
           onClick={() => run('cancel')}
         >
