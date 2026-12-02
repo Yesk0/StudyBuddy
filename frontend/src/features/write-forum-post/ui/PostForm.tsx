@@ -2,24 +2,29 @@ import { useState, type FormEvent } from 'react'
 import type { ForumPostDetail } from '@/entities/forum-post'
 import { errorMessage } from '@/shared/api'
 import { Button, Chip, ChipGroup, TextArea, TextField } from '@/shared/ui'
-import { useCreatePost } from '../model/useCreatePost'
-import styles from './CreatePostForm.module.css'
+import { useSavePost } from '../model/useSavePost'
+import styles from './PostForm.module.css'
 
-type CreatePostFormProps = {
+type PostFormProps = {
   myCourses: string[]
-  onCreated: (post: ForumPostDetail) => void
+  /** The post being edited; a new one is written without it. */
+  post?: ForumPostDetail
+  onSaved: (post: ForumPostDetail) => void
   onCancel: () => void
 }
 
 type Errors = { title?: string; body?: string }
 
-export function CreatePostForm({ myCourses, onCreated, onCancel }: CreatePostFormProps) {
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [course, setCourse] = useState<string | null>(myCourses[0] ?? null)
+export function PostForm({ myCourses, post, onSaved, onCancel }: PostFormProps) {
+  const [title, setTitle] = useState(post?.title ?? '')
+  const [body, setBody] = useState(post?.body ?? '')
+  const [course, setCourse] = useState<string | null>(
+    post ? post.course : (myCourses[0] ?? null),
+  )
   const [errors, setErrors] = useState<Errors>({})
-
-  const create = useCreatePost()
+  const save = useSavePost(post?.id)
+  // A post can keep a course the author no longer takes.
+  const courses = course && !myCourses.includes(course) ? [...myCourses, course] : myCourses
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -28,12 +33,12 @@ export function CreatePostForm({ myCourses, onCreated, onCancel }: CreatePostFor
     if (!body.trim()) next.body = 'Say a few words about what you are looking for'
     setErrors(next)
     if (Object.keys(next).length > 0) return
-    create.mutate({ title: title.trim(), body: body.trim(), course }, { onSuccess: onCreated })
+    save.mutate({ title: title.trim(), body: body.trim(), course }, { onSuccess: onSaved })
   }
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h2 className={styles.heading}>New post</h2>
+      <h2 className={styles.heading}>{post ? 'Edit post' : 'New post'}</h2>
       <TextField
         title="Title"
         placeholder="e.g. Looking for someone to prepare for the Database midterm"
@@ -45,21 +50,28 @@ export function CreatePostForm({ myCourses, onCreated, onCancel }: CreatePostFor
           setErrors((current) => ({ ...current, title: undefined }))
         }}
       />
-      {myCourses.length > 0 && (
-        <div>
-          <p className={styles.label}>Course</p>
-          <ChipGroup>
-            {myCourses.map((name) => (
-              <Chip key={name} selected={course === name} aria-pressed={course === name} onClick={() => setCourse(name)}>
-                {name}
-              </Chip>
-            ))}
-            <Chip selected={course === null} aria-pressed={course === null} onClick={() => setCourse(null)}>
-              General
+      <div>
+        <p className={styles.label}>Course</p>
+        <ChipGroup>
+          {courses.map((name) => (
+            <Chip
+              key={name}
+              selected={course === name}
+              aria-pressed={course === name}
+              onClick={() => setCourse(name)}
+            >
+              {name}
             </Chip>
-          </ChipGroup>
-        </div>
-      )}
+          ))}
+          <Chip
+            selected={course === null}
+            aria-pressed={course === null}
+            onClick={() => setCourse(null)}
+          >
+            General
+          </Chip>
+        </ChipGroup>
+      </div>
       <TextArea
         title="Details"
         placeholder="When are you free, what do you want to cover, in person or online…"
@@ -72,17 +84,17 @@ export function CreatePostForm({ myCourses, onCreated, onCancel }: CreatePostFor
           setErrors((current) => ({ ...current, body: undefined }))
         }}
       />
-      {create.isError && (
+      {save.isError && (
         <p className={styles.error} role="alert">
-          {errorMessage(create.error)}
+          {errorMessage(save.error)}
         </p>
       )}
       <div className={styles.actions}>
         <Button variant="ghost" size="md" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" size="md" disabled={create.isPending}>
-          {create.isPending ? 'Publishing…' : 'Publish'}
+        <Button type="submit" size="md" disabled={save.isPending}>
+          {save.isPending ? 'Saving…' : post ? 'Save changes' : 'Publish'}
         </Button>
       </div>
     </form>

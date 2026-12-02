@@ -2,7 +2,7 @@ import { MessagesSquare, PenSquare } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMyProfile } from '@/entities/profile'
-import { CreatePostForm } from '@/features/create-forum-post'
+import { PostForm } from '@/features/write-forum-post'
 import { ROUTES } from '@/shared/config'
 import { Button, Page } from '@/shared/ui'
 import { ForumFeed } from '@/widgets/forum-feed'
@@ -28,13 +28,13 @@ export function ForumPage() {
       }
     >
       {writing && profile && (
-        <CreatePostForm
+        <PostForm
           myCourses={myCourses}
-          onCreated={(post) => navigate(ROUTES.forumPost(post.id))}
+          onSaved={(post) => navigate(ROUTES.forumPost(post.id))}
           onCancel={() => setWriting(false)}
         />
       )}
-      <ForumFeed myCourses={myCourses} />
+      <ForumFeed myCourses={myCourses} onWrite={() => setWriting(true)} />
     </Page>
   )
 }

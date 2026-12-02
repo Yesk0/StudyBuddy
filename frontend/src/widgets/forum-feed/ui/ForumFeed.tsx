@@ -1,3 +1,4 @@
+import { MessagesSquare } from 'lucide-react'
 import { useState } from 'react'
 import { PostCard, useForumPosts } from '@/entities/forum-post'
 import { errorMessage } from '@/shared/api'
@@ -6,7 +7,13 @@ import { useDebounced } from '@/shared/lib'
 import { Alert, Button, Chip, ChipGroup, EmptyState, PageLoader, Panel, TextField } from '@/shared/ui'
 import styles from './ForumFeed.module.css'
 
-export function ForumFeed({ myCourses }: { myCourses: string[] }) {
+type ForumFeedProps = {
+  myCourses: string[]
+  /** Opens the new-post form. */
+  onWrite: () => void
+}
+
+export function ForumFeed({ myCourses, onWrite }: ForumFeedProps) {
   const [course, setCourse] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounced(search)
@@ -41,11 +48,19 @@ export function ForumFeed({ myCourses }: { myCourses: string[] }) {
       {posts.isSuccess && items.length === 0 && (
         <Panel>
           <EmptyState
+            icon={MessagesSquare}
             title={debouncedSearch || course ? 'Nothing found' : 'No posts yet'}
             text={
               debouncedSearch || course
                 ? 'Try another search or course.'
                 : 'Be the first: tell others which exam you are preparing for.'
+            }
+            action={
+              !(debouncedSearch || course) && (
+                <Button size="md" onClick={onWrite}>
+                  Write the first post
+                </Button>
+              )
             }
           />
         </Panel>

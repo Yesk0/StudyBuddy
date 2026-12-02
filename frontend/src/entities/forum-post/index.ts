@@ -6,6 +6,7 @@ export {
   FORUM_PAGE_SIZE,
   getPost,
   listPosts,
+  updatePost,
 } from './api/forumApi'
 export { forumKeys, useForumPost, useForumPosts } from './model/queries'
 export type {

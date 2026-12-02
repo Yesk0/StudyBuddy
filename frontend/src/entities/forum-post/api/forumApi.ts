@@ -1,4 +1,4 @@
-import { postJson, request } from '@/shared/api'
+import { postJson, putJson, request } from '@/shared/api'
 import type { ForumFilters, ForumPost, ForumPostDetail, ForumPostDto } from '../model/types'
 
 export const FORUM_PAGE_SIZE = 20
@@ -17,6 +17,10 @@ export function getPost(postId: number): Promise<ForumPostDetail> {
 
 export function createPost(dto: ForumPostDto): Promise<ForumPostDetail> {
   return postJson<ForumPostDetail>('/forum/posts', dto)
+}
+
+export function updatePost(postId: number, dto: ForumPostDto): Promise<ForumPostDetail> {
+  return putJson<ForumPostDetail>(`/forum/posts/${postId}`, dto)
 }
 
 export function deletePost(postId: number): Promise<void> {

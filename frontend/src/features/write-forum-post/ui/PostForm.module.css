@@ -1,29 +1,23 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   margin-bottom: 24px;
-  padding: 24px;
+  padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
 .heading {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text);
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
 .label {
-  margin-bottom: 8px;
-  font-size: 14px;
+  margin-bottom: 6px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text);
 }
@@ -42,10 +36,6 @@
 
 @media (max-width: 640px) {
   .form {
-    padding: 18px;
-  }
-
-  .row {
-    grid-template-columns: 1fr;
+    padding: 16px;
   }
 }

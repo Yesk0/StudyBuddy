@@ -32,8 +32,8 @@
 .comments {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .comment {
@@ -44,10 +44,10 @@
 .commentMain {
   flex: 1;
   min-width: 0;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--color-surface);
+  padding: 10px 14px;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
 .commentHead {
@@ -80,4 +80,22 @@
 
 .newComment {
   margin-top: 4px;
+}
+
+.ownActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.you {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.noComments {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
