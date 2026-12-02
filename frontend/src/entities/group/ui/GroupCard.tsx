@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { CalendarDays, Users } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { studyDayLabel } from '@/entities/profile/@x/student'
 import { Tag, TagList } from '@/shared/ui'
@@ -18,7 +19,10 @@ export function GroupCard({ group, to, footer }: GroupCardProps) {
   return (
     <article className={styles.card}>
       <div className={styles.head}>
-        <div>
+        <span className={styles.icon} aria-hidden="true">
+          <Users size={20} />
+        </span>
+        <div className={styles.identity}>
           {to ? (
             <Link to={to} className={styles.name}>
               {group.name}
@@ -33,6 +37,10 @@ export function GroupCard({ group, to, footer }: GroupCardProps) {
             {group.member_count}/{group.max_members}
           </span>
           <span className={styles.spotsLabel}>{full ? 'full' : 'members'}</span>
+          <span
+            className={styles.meter}
+            style={{ '--fill': group.member_count / group.max_members } as CSSProperties}
+          />
         </div>
       </div>
       {group.description && <p className={styles.description}>{group.description}</p>}
@@ -40,7 +48,9 @@ export function GroupCard({ group, to, footer }: GroupCardProps) {
         <Tag tone="selected">{group.course}</Tag>
         {group.common_days.length > 0 ? (
           <TagList>
-            <span>Everyone can study:</span>
+            <span className={styles.daysLabel}>
+              <CalendarDays size={14} aria-hidden="true" /> Everyone can study:
+            </span>
             {group.common_days.map((day) => (
               <Tag key={day}>{studyDayLabel(day)}</Tag>
             ))}

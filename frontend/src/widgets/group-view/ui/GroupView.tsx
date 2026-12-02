@@ -102,7 +102,7 @@ export function GroupView({ groupId }: { groupId: number }) {
           <ul className={styles.people}>
             {group.members.map((member) => (
               <li key={member.user_id} className={styles.person}>
-                <Avatar name={member.full_name} size={36} />
+                <Avatar name={member.full_name} size={36} bot={member.is_bot} />
                 <div className={styles.personText}>
                   <span className={styles.personName}>
                     {member.full_name}
@@ -129,7 +129,7 @@ export function GroupView({ groupId }: { groupId: number }) {
               {group.pending_requests.map((request) => (
                 <li key={request.id} className={styles.request}>
                   <div className={styles.person}>
-                    <Avatar name={request.user.full_name} size={36} />
+                    <Avatar name={request.user.full_name} size={36} bot={request.user.is_bot} />
                     <div className={styles.personText}>
                       <span className={styles.personName}>{request.user.full_name}</span>
                       <span className={styles.personMeta}>

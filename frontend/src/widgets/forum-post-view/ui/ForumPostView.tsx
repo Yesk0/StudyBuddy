@@ -62,7 +62,7 @@ export function ForumPostView({ postId }: { postId: number }) {
         <ul className={styles.comments}>
           {post.comments.map((comment) => (
             <li key={comment.id} className={styles.comment}>
-              <Avatar name={comment.author.full_name} size={34} />
+              <Avatar name={comment.author.full_name} size={34} bot={comment.author.is_bot} />
               <div className={styles.commentMain}>
                 <div className={styles.commentHead}>
                   <span className={styles.commentAuthor}>{comment.author.full_name}</span>

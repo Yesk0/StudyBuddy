@@ -1,14 +1,15 @@
 .layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 340px 1fr;
   flex: 1;
-  width: min(1200px, 100%);
+  width: min(1240px, 100%);
   min-height: 0;
   margin: 0 auto;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 24px;
   background: var(--color-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .sidebar {
@@ -19,9 +20,10 @@
 }
 
 .sidebarTitle {
-  padding: 20px 20px 8px;
-  font-size: 20px;
-  font-weight: 700;
+  padding: 22px 20px 10px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
   color: var(--color-text);
 }
 
@@ -40,11 +42,15 @@
   display: grid;
   height: 100%;
   place-items: center;
+  background:
+    radial-gradient(circle at 1px 1px, var(--color-border) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--color-bg);
 }
 
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
+    border-radius: 18px;
   }
 
   .sidebar {

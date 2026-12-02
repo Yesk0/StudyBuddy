@@ -1,25 +1,63 @@
 .composer {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 18px;
+  background: var(--color-surface-2);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.composer:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-bg);
+  background: var(--color-surface);
 }
 
 .input {
   flex: 1;
-  min-height: 44px;
+  min-height: 40px;
   max-height: 160px;
-  padding: 11px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 22px;
+  padding: 10px 0;
+  border: none;
   outline: none;
-  background: var(--color-surface);
+  background: transparent;
   font-size: 14px;
   line-height: 20px;
   resize: none;
 }
 
-.input:focus {
-  border-color: var(--color-primary);
+.input:focus-visible {
+  outline: none;
+}
+
+.send {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 13px;
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-primary);
+  color: #fff;
+  transition:
+    opacity 0.15s,
+    transform 0.12s;
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.send:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: default;
 }
 
 .error {

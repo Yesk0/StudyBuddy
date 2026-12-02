@@ -1,3 +1,4 @@
+import { MessageCircle } from 'lucide-react'
 import { useParams } from 'react-router'
 import { cx } from '@/shared/lib'
 import { EmptyState } from '@/shared/ui'
@@ -26,6 +27,7 @@ export function ChatsPage() {
         ) : (
           <div className={styles.placeholder}>
             <EmptyState
+              icon={MessageCircle}
               title="Pick a chat"
               text="Choose a study partner on the left to continue the conversation."
             />

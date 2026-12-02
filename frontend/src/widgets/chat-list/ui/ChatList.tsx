@@ -1,3 +1,4 @@
+import { MessageCircle } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useConnections, type Connection } from '@/entities/connection'
 import { useViewer } from '@/entities/viewer'
@@ -24,6 +25,7 @@ export function ChatList() {
   if (connections.length === 0) {
     return (
       <EmptyState
+        icon={MessageCircle}
         title="No chats yet"
         text="A chat opens when a study request is accepted."
         action={
@@ -43,7 +45,11 @@ export function ChatList() {
           to={ROUTES.chat(connection.id)}
           className={({ isActive }) => cx(styles.item, isActive && styles.active)}
         >
-          <Avatar name={connection.partner.full_name} size={44} />
+          <Avatar
+            name={connection.partner.full_name}
+            size={46}
+            bot={connection.partner.is_bot}
+          />
           <div className={styles.body}>
             <div className={styles.top}>
               <span className={styles.name}>{connection.partner.full_name}</span>

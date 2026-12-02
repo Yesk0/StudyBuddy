@@ -1,7 +1,7 @@
+import { SendHorizontal } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Thread } from '@/entities/connection'
 import { errorMessage } from '@/shared/api'
-import { Button } from '@/shared/ui'
 import { useSendMessage } from '../model/useSendMessage'
 import styles from './MessageComposer.module.css'
 
@@ -44,9 +44,14 @@ export function MessageComposer({ thread }: { thread: Thread }) {
           onChange={(event) => setBody(event.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <Button type="submit" size="md" disabled={!body.trim() || send.isPending}>
-          Send
-        </Button>
+        <button
+          type="submit"
+          className={styles.send}
+          aria-label="Send"
+          disabled={!body.trim() || send.isPending}
+        >
+          <SendHorizontal size={19} aria-hidden="true" />
+        </button>
       </div>
       {send.isError && (
         <p className={styles.error} role="alert">

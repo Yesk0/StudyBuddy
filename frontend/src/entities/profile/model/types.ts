@@ -30,6 +30,8 @@ export type ProfileSummary = {
   university: string
   year_of_study: number
   major: string
+  /** A demo student run by the server. */
+  is_bot: boolean
 }
 
 export type Profile = ProfileSummary & {

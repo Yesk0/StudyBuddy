@@ -2,22 +2,48 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 22px 24px;
+  padding: 22px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.card:hover {
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-md);
 }
 
 .head {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--gradient-soft);
+  color: var(--color-primary);
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
 }
 
 .name {
+  font-family: var(--font-display);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 22px;
   color: var(--color-text);
   text-decoration: none;
@@ -25,7 +51,7 @@
 }
 
 a.name:hover {
-  text-decoration: underline;
+  color: var(--color-primary);
 }
 
 .meta {
@@ -35,28 +61,50 @@ a.name:hover {
 }
 
 .spots {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
-  text-align: right;
+  align-items: flex-end;
+  gap: 2px;
 }
 
 .spotsValue {
+  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 700;
-  color: var(--color-primary);
+  font-weight: 800;
+  color: var(--color-text);
 }
 
 .spotsLabel {
-  display: block;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.3px;
   color: var(--color-text-muted);
 }
 
+.meter {
+  position: relative;
+  width: 56px;
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+}
+
+.meter::after {
+  position: absolute;
+  inset: 0;
+  width: calc(var(--fill) * 100%);
+  border-radius: inherit;
+  background: var(--gradient-brand);
+  content: '';
+}
+
 .description {
   font-size: 14px;
-  line-height: 20px;
+  line-height: 21px;
   color: var(--color-text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -71,10 +119,18 @@ a.name:hover {
   color: var(--color-text-muted);
 }
 
+.daysLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
 }

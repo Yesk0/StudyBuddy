@@ -3,6 +3,7 @@
   flex-direction: column;
   align-items: flex-start;
   max-width: 100%;
+  animation: appear 0.22s ease-out;
 }
 
 .mine {
@@ -12,8 +13,10 @@
 .bubble {
   max-width: min(520px, 85%);
   padding: 10px 14px;
-  border-radius: 16px 16px 16px 4px;
-  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 18px 18px 18px 6px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   font-size: 14px;
   line-height: 20px;
   color: var(--color-text);
@@ -22,21 +25,29 @@
 }
 
 .mine .bubble {
-  border-radius: 16px 16px 4px 16px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  border-color: transparent;
+  border-radius: 18px 18px 6px 18px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
 }
 
 .sender {
-  margin: 4px 0 4px 4px;
+  margin: 4px 0 4px 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--color-primary);
 }
 
 .time {
   margin-top: 4px;
-  padding: 0 4px;
+  padding: 0 6px;
   font-size: 11px;
   color: var(--color-text-muted);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

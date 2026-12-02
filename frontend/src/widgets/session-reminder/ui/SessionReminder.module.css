@@ -3,12 +3,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  width: min(960px, 100%);
+  width: min(1040px, 100%);
   margin: 0 auto 24px;
   padding: 14px 18px;
   border: 1px solid var(--color-primary-border);
-  border-radius: 14px;
-  background: var(--color-primary-bg);
+  border-radius: 16px;
+  background: var(--gradient-soft);
   font-size: 14px;
   line-height: 20px;
   color: var(--color-text);
@@ -20,9 +20,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  border-radius: 10px;
+  background: var(--gradient-brand);
+  color: #fff;
 }
 
 .text {

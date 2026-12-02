@@ -4,34 +4,71 @@
   gap: 10px;
   padding: 18px 20px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .soon {
-  border-color: var(--color-primary);
-  box-shadow: inset 3px 0 0 var(--color-primary);
+  border-color: var(--color-primary-border);
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    var(--gradient-brand) border-box;
+  border: 2px solid transparent;
 }
 
 .top {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-primary-bg);
+}
+
+.month {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--color-primary);
+}
+
+.dayNumber {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 22px;
+  color: var(--color-text);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
 }
 
 .eyebrow {
   margin-bottom: 4px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.4px;
   color: var(--color-text-muted);
 }
 
 .title {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 22px;
   color: var(--color-text);
   overflow-wrap: anywhere;
@@ -44,6 +81,16 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--color-text-secondary);
+}
+
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.withIcon svg {
+  color: var(--color-text-muted);
 }
 
 .relative {
@@ -59,5 +106,5 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
 }

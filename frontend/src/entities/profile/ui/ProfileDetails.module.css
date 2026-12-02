@@ -1,10 +1,25 @@
+.cover {
+  height: 120px;
+  margin: -24px -24px 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--gradient-brand);
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 16px;
+  margin-top: -32px;
   padding-bottom: 24px;
   border-bottom: 1px solid var(--color-border);
+}
+
+.avatar {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--color-surface);
 }
 
 .identity {
@@ -13,8 +28,9 @@
 }
 
 .name {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
   color: var(--color-text);
 }
 
@@ -26,22 +42,31 @@
 
 .facts {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 16px 24px;
+  grid-template-columns: 200px 1fr;
+  gap: 18px 24px;
   padding-top: 24px;
 }
 
 .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   color: var(--color-text-muted);
 }
 
 .value {
   font-size: 15px;
+  font-weight: 500;
   color: var(--color-text);
 }
 
 @media (max-width: 640px) {
+  .cover {
+    height: 96px;
+    margin: -18px -18px 0;
+  }
+
   .facts {
     grid-template-columns: 1fr;
     gap: 4px;

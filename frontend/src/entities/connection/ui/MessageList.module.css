@@ -6,6 +6,9 @@
   min-height: 0;
   padding: 20px;
   overflow-y: auto;
+  background:
+    radial-gradient(circle at 1px 1px, var(--color-border) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--color-bg);
 }
 
 .earlier {
@@ -16,8 +19,9 @@
   align-self: center;
   margin: 8px 0;
   padding: 4px 12px;
-  border-radius: 12px;
-  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 500;
   color: var(--color-text-muted);

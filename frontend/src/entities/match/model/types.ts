@@ -8,6 +8,7 @@ export type MatchCandidate = {
   university: string
   year_of_study: number
   major: string
+  is_bot: boolean
   study_format: StudyFormat
   shared_courses: string[]
   shared_days: StudyDay[]

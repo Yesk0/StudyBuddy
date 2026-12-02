@@ -1,7 +1,8 @@
+import { MessageCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx, formatShortTimestamp } from '@/shared/lib'
-import { Avatar, Tag } from '@/shared/ui'
+import { Avatar, BotBadge, Tag } from '@/shared/ui'
 import type { ForumPost } from '../model/types'
 import styles from './PostCard.module.css'
 
@@ -19,6 +20,11 @@ function plural(count: number, word: string): string {
 export function PostCard({ post, to, actions }: PostCardProps) {
   return (
     <article className={styles.card}>
+      {post.course && (
+        <span className={styles.course}>
+          <Tag tone="selected">{post.course}</Tag>
+        </span>
+      )}
       {to ? (
         <Link to={to} className={styles.title}>
           {post.title}
@@ -29,12 +35,15 @@ export function PostCard({ post, to, actions }: PostCardProps) {
       <p className={cx(styles.body, to && styles.excerpt)}>{post.body}</p>
       <div className={styles.footer}>
         <span className={styles.author}>
-          <Avatar name={post.author.full_name} size={24} />
+          <Avatar name={post.author.full_name} size={24} bot={post.author.is_bot} />
           {post.author.full_name}
+          {post.author.is_bot && <BotBadge />}
         </span>
-        {post.course && <Tag tone="selected">{post.course}</Tag>}
         <time dateTime={post.created_at}>{formatShortTimestamp(post.created_at)}</time>
-        <span>{plural(post.comment_count, 'comment')}</span>
+        <span className={styles.comments}>
+          <MessageCircle size={14} aria-hidden="true" />
+          {plural(post.comment_count, 'comment')}
+        </span>
         {actions}
       </div>
     </article>

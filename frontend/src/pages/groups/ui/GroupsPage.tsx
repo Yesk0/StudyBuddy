@@ -1,3 +1,4 @@
+import { Plus, Users } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useMyProfile } from '@/entities/profile'
 import { CreateGroupForm } from '@/features/create-group'
@@ -14,11 +15,13 @@ export function GroupsPage() {
 
   return (
     <Page
+      icon={Users}
       title="Study groups"
       subtitle="Small groups of 3–4 students preparing for the same course together."
       actions={
         !creating && (
           <Button size="md" onClick={() => setParams({ create: '1' })}>
+            <Plus size={17} aria-hidden="true" />
             Create a group
           </Button>
         )

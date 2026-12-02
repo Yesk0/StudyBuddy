@@ -7,11 +7,11 @@
 
 .header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 12px 14px;
-  padding: 16px 20px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .back {
@@ -20,19 +20,32 @@
 
 .identity {
   flex: 1;
-  min-width: 160px;
+  min-width: 0;
 }
 
 .name {
-  font-size: 17px;
-  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--color-text);
 }
 
 .meta {
   margin-top: 2px;
+  overflow: hidden;
   font-size: 13px;
   color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.courses {
+  flex-shrink: 1;
+  justify-content: flex-end;
+  max-width: 40%;
 }
 
 .session {
@@ -44,9 +57,16 @@
   flex-direction: column;
   gap: 12px;
   max-height: 75%;
-  padding: 16px 20px 20px;
+  padding: 14px 20px 18px;
   overflow-y: auto;
   border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (max-width: 1100px) {
+  .courses {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -56,7 +76,17 @@
 
   .header,
   .bottom {
-    padding-left: 14px;
-    padding-right: 14px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .proposeLabel {
+    display: none;
+  }
+
+  /* Only the arrow on phones; the text stays for screen readers. */
+  .back button {
+    gap: 0;
+    font-size: 0;
   }
 }

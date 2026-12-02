@@ -1,3 +1,4 @@
+import { MessageCircle, SearchX, Send } from 'lucide-react'
 import { useState } from 'react'
 import { MatchCard, useMatches, type MatchCandidate } from '@/entities/match'
 import { useMyProfile } from '@/entities/profile'
@@ -33,6 +34,7 @@ function MatchFooter({
         <>
           <span className={styles.status}>You are study partners</span>
           <ButtonLink to={ROUTES.chat(match.connection_id!)} size="sm">
+            <MessageCircle size={15} aria-hidden="true" />
             Open chat
           </ButtonLink>
         </>
@@ -56,6 +58,7 @@ function MatchFooter({
     default:
       return composing ? null : (
         <Button size="sm" onClick={onCompose}>
+          <Send size={15} aria-hidden="true" />
           Send study request
         </Button>
       )
@@ -93,6 +96,7 @@ export function MatchList() {
       {matches && matches.length === 0 && (
         <Panel>
           <EmptyState
+            icon={SearchX}
             title="No study partners yet"
             text="Nobody else has added your courses so far. Share StudyBuddy with classmates, or add more courses to your profile."
             action={
@@ -105,9 +109,10 @@ export function MatchList() {
       )}
       {matches && matches.length > 0 && (
         <div className={styles.list}>
-          {matches.map((match) => (
+          {matches.map((match, index) => (
             <MatchCard
               key={match.user_id}
+              index={index}
               match={match}
               footer={
                 <>

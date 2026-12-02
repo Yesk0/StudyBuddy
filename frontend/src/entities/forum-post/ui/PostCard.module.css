@@ -2,28 +2,50 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 22px;
+  padding: 22px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.card:hover {
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-md);
+}
+
+.course {
+  display: flex;
 }
 
 .title {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 22px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.2px;
   color: var(--color-text);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
+h1.title {
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.6px;
+}
+
 a.title:hover {
-  text-decoration: underline;
+  color: var(--color-primary);
 }
 
 .body {
   font-size: 14px;
-  line-height: 21px;
+  line-height: 22px;
   color: var(--color-text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -40,7 +62,8 @@ a.title:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 8px 16px;
+  margin-top: 4px;
   font-size: 13px;
   color: var(--color-text-muted);
 }
@@ -49,6 +72,12 @@ a.title:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text-secondary);
+}
+
+.comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
