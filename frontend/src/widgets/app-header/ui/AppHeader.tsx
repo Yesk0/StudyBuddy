@@ -10,8 +10,8 @@ type AppHeaderProps = { variant: 'onboarding'; step: number; totalSteps: number 
 export function AppHeader(props: AppHeaderProps) {
   return (
     <header className={styles.header}>
-      <Link to={ROUTES.matches} className={styles.brand}>
-        <Logo size={34} />
+      <Link to={ROUTES.dashboard} className={styles.brand}>
+        <Logo size={26} />
         StudyBuddy
       </Link>
       <div className={styles.end}>
