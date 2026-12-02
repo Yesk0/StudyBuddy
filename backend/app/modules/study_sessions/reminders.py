@@ -55,6 +55,9 @@ async def _remind(session: AsyncSession, study_session: StudySession) -> int:
     participants = await session_participants(session, study_session)
     sent = 0
     for user in await users.list_by_ids(session, participants):
+        if user.is_bot:
+            # Server-run students have no mailbox; never email them.
+            continue
         subject, body = _reminder_text(
             study_session, await _with_whom(session, study_session, user.id, participants)
         )

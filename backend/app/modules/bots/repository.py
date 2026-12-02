@@ -186,3 +186,90 @@ async def students_without_bot_contact(
             )
         )
     ).all()
+
+
+async def has_group_named(session: AsyncSession, owner_id: int, name: str) -> bool:
+    found = await session.scalar(
+        select(StudyGroup.id).where(StudyGroup.owner_id == owner_id, StudyGroup.name == name)
+    )
+    return found is not None
+
+
+async def has_post_titled(session: AsyncSession, author_id: int, title: str) -> bool:
+    found = await session.scalar(
+        select(ForumPost.id).where(ForumPost.author_id == author_id, ForumPost.title == title)
+    )
+    return found is not None
+
+
+async def has_real_contacts(session: AsyncSession, bot_id: int) -> bool:
+    """Whether any real student chats, has a request, shares a group or a thread with the bot."""
+    real = select(User.id).where(User.is_bot.is_(False))
+    checks = (
+        select(Connection.id).where(
+            or_(
+                and_(Connection.user_a_id == bot_id, Connection.user_b_id.in_(real)),
+                and_(Connection.user_b_id == bot_id, Connection.user_a_id.in_(real)),
+            )
+        ),
+        select(StudyRequest.id).where(
+            or_(
+                and_(StudyRequest.sender_id == bot_id, StudyRequest.receiver_id.in_(real)),
+                and_(StudyRequest.receiver_id == bot_id, StudyRequest.sender_id.in_(real)),
+            )
+        ),
+        select(GroupMember.user_id).where(
+            GroupMember.group_id.in_(
+                select(GroupMember.group_id).where(GroupMember.user_id == bot_id)
+            ),
+            GroupMember.user_id.in_(real),
+        ),
+        select(ForumComment.id)
+        .join(ForumPost, ForumPost.id == ForumComment.post_id)
+        .where(
+            or_(
+                and_(ForumPost.author_id == bot_id, ForumComment.author_id.in_(real)),
+                and_(ForumComment.author_id == bot_id, ForumPost.author_id.in_(real)),
+            )
+        ),
+    )
+    for check in checks:
+        if await session.scalar(check.limit(1)) is not None:
+            return True
+    return False
+
+
+async def groups_owned_by(session: AsyncSession, bot_ids: Collection[int]) -> Sequence[StudyGroup]:
+    return (await session.scalars(select(StudyGroup).where(StudyGroup.owner_id.in_(bot_ids)))).all()
+
+
+async def posts_by(session: AsyncSession, bot_ids: Collection[int]) -> Sequence[ForumPost]:
+    return (await session.scalars(select(ForumPost).where(ForumPost.author_id.in_(bot_ids)))).all()
+
+
+async def group_has_real_students(session: AsyncSession, group_id: int) -> bool:
+    """A real student is a member, asked to join, or wrote in the group chat."""
+    real = select(User.id).where(User.is_bot.is_(False))
+    checks = (
+        select(GroupMember.user_id).where(
+            GroupMember.group_id == group_id, GroupMember.user_id.in_(real)
+        ),
+        select(GroupJoinRequest.id).where(
+            GroupJoinRequest.group_id == group_id, GroupJoinRequest.user_id.in_(real)
+        ),
+        select(Message.id).where(Message.group_id == group_id, Message.sender_id.in_(real)),
+    )
+    for check in checks:
+        if await session.scalar(check.limit(1)) is not None:
+            return True
+    return False
+
+
+async def post_has_real_comments(session: AsyncSession, post_id: int) -> bool:
+    real = select(User.id).where(User.is_bot.is_(False))
+    found = await session.scalar(
+        select(ForumComment.id)
+        .where(ForumComment.post_id == post_id, ForumComment.author_id.in_(real))
+        .limit(1)
+    )
+    return found is not None

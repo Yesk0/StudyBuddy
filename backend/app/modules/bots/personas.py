@@ -1,10 +1,22 @@
-"""Demo students and the content they start with. Pure data, no logic."""
+"""Virtual KBTU students run by the server, and the content they start with. Pure data.
+
+Keys are stable identifiers: the email address of each account is derived from them, so
+renaming a key would create a new student instead of updating the existing one.
+"""
 
 from dataclasses import dataclass, field
 
-from app.modules.profiles.schemas import StudyDay, StudyFormat
+from app.modules.profiles.schemas import StudyDay, StudyFormat, StudyTime
 
+# Internal addresses; no mailbox exists and no email is ever sent to them.
 BOT_EMAIL_DOMAIN = "bots.studybuddy.demo"
+
+# Hours that go with each time of day, for chat replies.
+TIME_HOURS: dict[StudyTime, str] = {
+    "morning": "from 9:00 to 12:00",
+    "afternoon": "from 13:00 to 17:00",
+    "evening": "after 18:00",
+}
 
 
 @dataclass(frozen=True)
@@ -16,7 +28,10 @@ class Persona:
     courses: tuple[str, ...]
     study_format: StudyFormat
     study_days: tuple[StudyDay, ...]
-    # How this student likes to study; used in chat replies.
+    study_times: tuple[StudyTime, ...]
+    # Interests, shown on the profile.
+    about: str
+    # How this student likes to study; shown on the profile and used in chat replies.
     style: str
     university: str = "KBTU"
 
@@ -51,148 +66,100 @@ class SeedPost:
 
 PERSONAS: tuple[Persona, ...] = (
     Persona(
-        "aigerim",
-        "Aigerim Sarsenbayeva",
-        "Computer Science",
-        2,
-        ("Databases", "Algorithms and Data Structures", "Calculus II"),
-        "either",
-        ("mon", "wed", "fri"),
-        "I like solving past exam papers together and explaining things out loud",
+        key="aigerim",
+        full_name="Aigerim Sarsenbayeva",
+        major="Information Systems",
+        year_of_study=3,
+        courses=("Databases", "Web Development", "Algorithms and Data Structures"),
+        study_format="either",
+        study_days=("mon", "wed", "fri"),
+        study_times=("evening",),
+        about="Backend development and SQL tuning; I volunteer at the KBTU IT club.",
+        style="I like solving past exam papers together and explaining things out loud",
     ),
     Persona(
-        "daniyar",
-        "Daniyar Akhmetov",
-        "Software Engineering",
-        2,
-        ("Object-Oriented Programming", "Databases", "Web Development"),
-        "online",
-        ("tue", "thu", "sat"),
-        "I prefer short focused online calls with a shared screen",
+        key="daniyar",
+        full_name="Daniyar Akhmetov",
+        major="Software Engineering",
+        year_of_study=2,
+        courses=("Python Programming", "Object-Oriented Programming", "Databases"),
+        study_format="online",
+        study_days=("tue", "thu", "sat"),
+        study_times=("afternoon", "evening"),
+        about="Building a Telegram bot in Python and learning Django on the side.",
+        style="I prefer short focused online calls with a shared screen",
     ),
     Persona(
-        "madina",
-        "Madina Nurlanovna",
-        "Information Systems",
-        1,
-        ("Calculus I", "Discrete Mathematics", "Introduction to Programming"),
-        "in_person",
-        ("mon", "tue", "thu"),
-        "I usually study in the library on the 3rd floor",
+        key="madina",
+        full_name="Madina Nurlanovna",
+        major="Computer Science",
+        year_of_study=1,
+        courses=("Calculus I", "Discrete Mathematics", "Python Programming"),
+        study_format="in_person",
+        study_days=("mon", "tue", "thu"),
+        study_times=("morning", "afternoon"),
+        about="Olympiad maths background; I enjoy proofs, puzzles and chess.",
+        style="I usually study in the library on the 3rd floor with a whiteboard",
     ),
     Persona(
-        "arman",
-        "Arman Bekov",
-        "Computer Science",
-        3,
-        ("Operating Systems", "Computer Networks", "Algorithms and Data Structures"),
-        "either",
-        ("wed", "thu", "sun"),
-        "I like to split topics and then teach each other",
+        key="arman",
+        full_name="Arman Bekov",
+        major="Computer Science",
+        year_of_study=3,
+        courses=("Algorithms and Data Structures", "Operating Systems", "Computer Networks"),
+        study_format="either",
+        study_days=("wed", "thu", "sun"),
+        study_times=("evening",),
+        about="Competitive programming on Codeforces and a bit of Linux tinkering.",
+        style="I like to split the topics and then teach each other",
     ),
     Persona(
-        "dana",
-        "Dana Seitkali",
-        "Data Science",
-        3,
-        ("Probability and Statistics", "Machine Learning", "Linear Algebra"),
-        "online",
-        ("mon", "wed", "sat"),
-        "I make summary notes and flashcards before every exam",
-    ),
-    Persona(
-        "alikhan",
-        "Alikhan Zhunusov",
-        "Software Engineering",
-        1,
-        ("Calculus I", "Introduction to Programming", "Physics I"),
-        "in_person",
-        ("tue", "fri", "sat"),
-        "I learn best by solving lots of practice problems",
-    ),
-    Persona(
-        "kamila",
-        "Kamila Tursynova",
-        "Information Systems",
-        2,
-        ("Databases", "Web Development", "Probability and Statistics"),
-        "either",
-        ("tue", "wed", "fri"),
-        "I like building small projects to understand the theory",
-    ),
-    Persona(
-        "timur",
-        "Timur Ospanov",
-        "Computer Science",
-        4,
-        ("Machine Learning", "Computer Networks", "Linear Algebra"),
-        "online",
-        ("thu", "fri", "sun"),
-        "I'm happy to help younger students and review code",
-    ),
-    Persona(
-        "zhanel",
-        "Zhanel Kassymova",
-        "Mathematics",
-        2,
-        ("Linear Algebra", "Calculus II", "Discrete Mathematics"),
-        "in_person",
-        ("mon", "thu", "sat"),
-        "I like whiteboard sessions where everyone solves a problem in turn",
-    ),
-    Persona(
-        "nursultan",
-        "Nursultan Abenov",
-        "Software Engineering",
-        3,
-        ("Object-Oriented Programming", "Operating Systems", "Algorithms and Data Structures"),
-        "either",
-        ("mon", "tue", "sun"),
-        "I prefer pomodoro sessions: 25 minutes of work, 5 minutes of break",
+        key="dana",
+        full_name="Dana Seitkali",
+        major="Applied Mathematics",
+        year_of_study=2,
+        courses=("Probability and Statistics", "Linear Algebra", "Discrete Mathematics"),
+        study_format="online",
+        study_days=("mon", "wed", "sat"),
+        study_times=("morning",),
+        about="Data visualisation and Kaggle notebooks; I run a small study Telegram channel.",
+        style="I make summary notes and flashcards before every exam",
     ),
 )
 
 GROUPS: tuple[SeedGroup, ...] = (
     SeedGroup(
         owner="aigerim",
-        members=("kamila",),
+        members=("daniyar",),
         name="Database midterm squad",
         course="Databases",
         description="SQL practice, normalization and past midterms. Mondays and Fridays.",
         max_members=4,
         chat=(
             ("aigerim", "Hi! Let's start with joins and subqueries this week."),
-            ("kamila", "Sounds good. I'll bring the 2025 midterm questions."),
+            ("daniyar", "Sounds good. I'll bring the 2025 midterm questions."),
         ),
     ),
     SeedGroup(
         owner="arman",
-        members=("nursultan",),
+        members=("aigerim",),
         name="Algorithms grind",
         course="Algorithms and Data Structures",
-        description="Two LeetCode-style problems per meeting, then we discuss solutions.",
+        description="Two problems per meeting, then we discuss the solutions together.",
         max_members=4,
         chat=(
             ("arman", "Today: graphs. BFS, DFS and Dijkstra."),
-            ("nursultan", "I'll prepare a problem on topological sort."),
+            ("aigerim", "I'll prepare a problem on topological sort."),
         ),
     ),
     SeedGroup(
         owner="madina",
-        members=("alikhan",),
-        name="Calculus I in the library",
-        course="Calculus I",
-        description="We meet in the library and go through limits, derivatives and integrals.",
+        members=("dana",),
+        name="Discrete maths proofs club",
+        course="Discrete Mathematics",
+        description="Induction, combinatorics and graph proofs, one problem set per week.",
         max_members=3,
-        chat=(("madina", "Room 312 is free on Tuesday after 15:00."),),
-    ),
-    SeedGroup(
-        owner="dana",
-        members=("timur",),
-        name="ML & Stats study circle",
-        course="Machine Learning",
-        description="Reading lecture notes together and solving homework step by step.",
-        max_members=4,
+        chat=(("madina", "Room 312 is free on Monday morning, let's meet there."),),
     ),
 )
 
@@ -205,33 +172,33 @@ POSTS: tuple[SeedPost, ...] = (
             "and SQL queries. I'm free on Monday, Wednesday and Friday after classes."
         ),
         course="Databases",
-        comments=(("kamila", "Count me in! I also need practice with normal forms."),),
+        comments=(("daniyar", "Count me in! I also need practice with normal forms."),),
     ),
     SeedPost(
-        author="alikhan",
-        title="Calculus I: who understands integration by parts?",
+        author="madina",
+        title="Python: when should I use a tuple instead of a list?",
         body=(
-            "I keep mixing up which part should be u and which dv. "
-            "Can someone explain it with a couple of examples?"
+            "Our lab asks to justify every data structure. I understand that tuples are "
+            "immutable, but when does it actually matter in practice?"
         ),
-        course="Calculus I",
+        course="Python Programming",
         comments=(
             (
-                "zhanel",
-                "Use LIATE: log, inverse trig, algebraic, trig, exponential — pick u first.",
+                "daniyar",
+                "Use tuples for fixed records and dictionary keys; lists for collections "
+                "that grow. Happy to show examples on a call.",
             ),
-            ("madina", "We cover this in our Calculus group on Tuesday, join us!"),
         ),
     ),
     SeedPost(
-        author="timur",
-        title="Free code review for OOP projects",
+        author="arman",
+        title="Operating Systems: deadlock conditions in one picture",
         body=(
-            "I'm a 4th year student. If you want feedback on your OOP or Web Development "
-            "project before the deadline, leave a comment and I'll take a look."
+            "I drew the four Coffman conditions with examples from our labs. "
+            "Comment if you want the file before the quiz."
         ),
-        course=None,
-        comments=(("daniyar", "Thanks Timur, I'll send you my Spring Boot project."),),
+        course="Operating Systems",
+        comments=(("aigerim", "Yes please! Circular wait always confuses me."),),
     ),
     SeedPost(
         author="dana",
@@ -241,5 +208,6 @@ POSTS: tuple[SeedPost, ...] = (
             "Happy to share it and go through it together online on Saturday."
         ),
         course="Probability and Statistics",
+        comments=(("madina", "This is great, the Bayes part is exactly what I needed."),),
     ),
 )

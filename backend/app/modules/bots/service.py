@@ -1,23 +1,23 @@
-"""Demo students: created once, then a background loop answers what real students send them.
+"""Virtual students: kept in sync with personas.py, then a loop answers what students send.
 
-Every action goes through the regular services, so bots obey the same rules as people and
+Every action goes through the regular services, so they obey the same rules as people and
 their answers reach the browser through the same realtime events.
 """
 
 import asyncio
 import logging
-import secrets
 from collections.abc import Awaitable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import cast
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.exceptions import AppError, NotFoundError
 from app.core.config import settings
 from app.core.database import SessionFactory
-from app.core.security import hash_password
-from app.core.time import utcnow
+from app.core.time import as_utc, utcnow
 from app.modules.bots import replies, repository
 from app.modules.bots.personas import GROUPS, PERSONAS, POSTS, Persona
 from app.modules.chat import service as chat
@@ -28,10 +28,11 @@ from app.modules.groups import membership
 from app.modules.groups import service as groups
 from app.modules.groups.schemas import GroupCreate
 from app.modules.profiles import service as profiles
-from app.modules.profiles.schemas import ProfileUpdate
+from app.modules.profiles.schemas import WEEK_ORDER, ProfileUpdate, StudyDay
 from app.modules.study_requests import service as study_requests
 from app.modules.study_requests.schemas import StudyRequestCreate
 from app.modules.study_sessions import service as study_sessions
+from app.modules.study_sessions.models import StudySession
 from app.modules.users.models import User
 
 logger = logging.getLogger(__name__)
@@ -42,6 +43,9 @@ REPLY_DELAY = timedelta(seconds=2)
 INVITE_DELAY = timedelta(seconds=10)
 
 PERSONA_BY_EMAIL = {persona.email: persona for persona in PERSONAS}
+
+# Not a valid hash for any algorithm: nobody can sign in as a virtual student.
+NO_PASSWORD = "!"
 
 
 @dataclass(frozen=True)
@@ -64,35 +68,35 @@ async def load_bots(session: AsyncSession) -> Bots:
 # --- Seeding ---------------------------------------------------------------------------------
 
 
-async def _create_bot(session: AsyncSession, persona: Persona) -> User:
-    user = User(
-        email=persona.email,
-        # Nobody can sign in as a bot: the password is random and never stored anywhere.
-        password_hash=hash_password(secrets.token_urlsafe(32)),
-        is_bot=True,
-        email_verified_at=utcnow(),
+def _profile_of(persona: Persona) -> ProfileUpdate:
+    return ProfileUpdate(
+        full_name=persona.full_name,
+        university=persona.university,
+        year_of_study=persona.year_of_study,
+        major=persona.major,
+        courses=list(persona.courses),
+        study_format=persona.study_format,
+        study_days=list(persona.study_days),
+        study_times=list(persona.study_times),
+        about=persona.about,
+        study_style=persona.style,
     )
+
+
+async def _create_bot(session: AsyncSession, persona: Persona) -> User:
+    # No password and no email confirmation: the account never signs in or receives email.
+    user = User(email=persona.email, password_hash=NO_PASSWORD, is_bot=True)
     session.add(user)
     await session.flush()
-    await profiles.upsert_profile(
-        session,
-        user,
-        ProfileUpdate(
-            full_name=persona.full_name,
-            university=persona.university,
-            year_of_study=persona.year_of_study,
-            major=persona.major,
-            courses=list(persona.courses),
-            study_format=persona.study_format,
-            study_days=list(persona.study_days),
-        ),
-    )
     return user
 
 
 async def _seed_content(session: AsyncSession, by_key: dict[str, User]) -> None:
+    """Creates each starting group and post that does not exist yet (by owner and name)."""
     for seed_group in GROUPS:
         owner = by_key[seed_group.owner]
+        if await repository.has_group_named(session, owner.id, seed_group.name):
+            continue
         group = await groups.create_group(
             session,
             owner,
@@ -111,6 +115,9 @@ async def _seed_content(session: AsyncSession, by_key: dict[str, User]) -> None:
             await groups.send_group_message(session, by_key[key], group.id, text)
 
     for seed_post in POSTS:
+        author = by_key[seed_post.author]
+        if await repository.has_post_titled(session, author.id, seed_post.title):
+            continue
         post = await forum.create_post(
             session,
             by_key[seed_post.author],
@@ -120,15 +127,61 @@ async def _seed_content(session: AsyncSession, by_key: dict[str, User]) -> None:
             await forum.add_comment(session, by_key[key], post.id, text)
 
 
+async def _retire(session: AsyncSession) -> None:
+    """Removes server-run accounts that personas.py no longer describes.
+
+    Only accounts nobody real has talked to are removed; one that a student already chats,
+    studies or shares a group with stays (with a warning in the log), so no student loses
+    a conversation.
+    """
+    for user in await repository.list_bots(session):
+        if user.email in PERSONA_BY_EMAIL:
+            continue
+        if await repository.has_real_contacts(session, user.id):
+            logger.warning("Kept retired virtual student %s: students interact with it", user.id)
+            continue
+        await session.delete(user)
+        await session.commit()
+
+
+async def _retire_content(session: AsyncSession, by_key: dict[str, User]) -> None:
+    """Removes starting groups and posts that personas.py no longer lists.
+
+    Like retired accounts, anything a real student joined, asked to join or commented on
+    stays untouched.
+    """
+    key_of = {user.id: key for key, user in by_key.items()}
+    wanted_groups = {(group.owner, group.name) for group in GROUPS}
+    wanted_posts = {(post.author, post.title) for post in POSTS}
+    for group in await repository.groups_owned_by(session, key_of):
+        if (key_of[group.owner_id], group.name) in wanted_groups:
+            continue
+        if not await repository.group_has_real_students(session, group.id):
+            await session.delete(group)
+    for post in await repository.posts_by(session, key_of):
+        if (key_of[post.author_id], post.title) in wanted_posts:
+            continue
+        if not await repository.post_has_real_comments(session, post.id):
+            await session.delete(post)
+    await session.commit()
+
+
 async def seed(session: AsyncSession) -> int:
-    """Creates missing demo students; groups and posts only on the very first run."""
+    """Brings the virtual students in line with personas.py; safe to run on every start.
+
+    Creates missing students, updates their profiles from the personas (nobody else edits
+    them), removes retired ones and adds starting groups and posts that don't exist yet.
+    Returns the number of students created.
+    """
+    await _retire(session)
     existing = {bot.persona.key: bot.user for bot in (await load_bots(session)).values()}
     by_key = dict(existing)
     for persona in PERSONAS:
         if persona.key not in by_key:
             by_key[persona.key] = await _create_bot(session, persona)
-    if not existing:
-        await _seed_content(session, by_key)
+        await profiles.upsert_profile(session, by_key[persona.key], _profile_of(persona))
+    await _retire_content(session, by_key)
+    await _seed_content(session, by_key)
     return len(by_key) - len(existing)
 
 
@@ -188,13 +241,25 @@ async def _answer_chat(
     await chat.send_message(session, bot.user, connection_id, text)
 
 
-async def _accept_session(
-    session: AsyncSession, bots: Bots, session_id: int, connection_id: int, title: str
-) -> None:
+def _local_day(proposal: StudySession) -> StudyDay:
+    """Day of the week of the session where the students live (settings.timezone)."""
+    local = as_utc(proposal.starts_at).astimezone(ZoneInfo(settings.timezone))
+    return WEEK_ORDER[local.weekday()]
+
+
+async def _answer_session(session: AsyncSession, bots: Bots, proposal: StudySession) -> None:
+    """Accepts a proposal on one of the student's free days, declines it otherwise."""
+    connection_id = cast(int, proposal.connection_id)
     connection = await _connection(session, connection_id)
     bot = _bot_in(bots, chat.participants(connection))
-    await study_sessions.respond(session, bot.user, session_id, "accept")
-    await chat.send_message(session, bot.user, connection_id, replies.session_accepted(title))
+    day = _local_day(proposal)
+    if day in bot.persona.study_days:
+        await study_sessions.respond(session, bot.user, proposal.id, "accept")
+        text = replies.session_accepted(proposal.title)
+    else:
+        await study_sessions.respond(session, bot.user, proposal.id, "decline")
+        text = replies.session_declined(bot.persona, day)
+    await chat.send_message(session, bot.user, connection_id, text)
 
 
 async def _answer_join(
@@ -278,10 +343,7 @@ async def act(session: AsyncSession, now: datetime | None = None) -> int:
         assert message.connection_id is not None
         jobs.append(_answer_chat(session, bots, message.connection_id, message.id, message.body))
     for proposal in await repository.proposed_sessions_to(session, bots, before):
-        assert proposal.connection_id is not None
-        jobs.append(
-            _accept_session(session, bots, proposal.id, proposal.connection_id, proposal.title)
-        )
+        jobs.append(_answer_session(session, bots, proposal))
     for join, owner_id in await repository.pending_joins_to(session, bots, before):
         jobs.append(_answer_join(session, bots[owner_id], join.id, join.group_id, join.user_id))
     for message in await repository.unanswered_group_chats(session, bots, before):
@@ -303,13 +365,13 @@ async def run_bot_loop() -> None:
         async with SessionFactory() as session:
             created = await seed(session)
             if created:
-                logger.info("Created %s demo students", created)
+                logger.info("Created %s virtual students", created)
     except Exception:
-        logger.exception("Creating demo students failed")
+        logger.exception("Setting up virtual students failed")
     while True:
         try:
             async with SessionFactory() as session:
                 await act(session)
         except Exception:
-            logger.exception("Demo students failed to act")
+            logger.exception("Virtual students failed to act")
         await asyncio.sleep(settings.bot_tick_seconds)
