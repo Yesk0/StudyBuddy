@@ -143,13 +143,15 @@ Things to know about the free plans:
 | --- | --- |
 | `app` | providers, routing and guards, WebSocket event handling, global styles and themes |
 | `pages` | auth, email verification, onboarding / edit profile, dashboard, matches, requests, chats, groups, forum, sessions, profile |
-| `widgets` | top navigation and tab bar, onboarding header, dashboard, profile wizard, match list, request list, chat list and window, group list and page, forum feed and post, session list, reminder banner |
+| `widgets` | sidebar, phone header and tab bar, onboarding header, dashboard, profile wizard, match list, request list, chat list and window, group list and page, forum feed and post, session list, reminder banner |
 | `features` | sign in / sign up, verify email, log out, theme toggle, profile wizard steps, invite classmates, send / answer a request, send a message, plan / edit / delete / answer a session, add to calendar, create / join / manage a group, write / edit / comment / delete forum posts |
 | `entities` | viewer, profile, course, match, study request, connection (chat messages), study session, group, forum post |
 | `shared` | HTTP and WebSocket clients, UI kit, date and theme helpers, routes |
 
-The UI uses CSS Modules with design tokens in `app/styles/index.css`: calm neutrals with one blue
-accent, the Geist typeface, thin borders instead of shadows, and matching light and dark palettes.
+The UI follows the StudyBuddy Figma design system and uses CSS Modules with its tokens in
+`app/styles/index.css`: ink on warm paper with one electric lime accent (match scores, counters and
+the primary action in dark mode), Space Grotesk for headings and Inter for text, radii of 10 / 12 /
+16 / 22 px and a lime focus ring. Dark mode is designed separately: lime becomes the primary colour.
 Icons come from [lucide-react](https://lucide.dev), small transitions from
 [Motion](https://motion.dev) and notifications from [Sonner](https://sonner.emilkowal.ski).
 
