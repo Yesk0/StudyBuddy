@@ -1,111 +1,197 @@
-.card {
+/* ---------- Row (sessions list) ---------- */
+
+.row {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 
-.soon {
-  border-color: var(--color-primary-border);
-  box-shadow: inset 3px 0 0 var(--color-primary);
+.highlight {
+  border-color: var(--color-ink);
 }
 
-.top {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.date {
+.tile {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 48px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-}
-
-.month {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-primary);
-}
-
-.dayNumber {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 20px;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
   color: var(--color-text);
 }
 
-.heading {
+.weekday {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.dayNumber {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.tileInk {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+.tileInk .weekday {
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .tileInk .weekday {
+  color: var(--color-on-ink);
+}
+
+.tileLime {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.tileLime .weekday {
+  color: var(--color-on-accent);
+}
+
+.main {
   flex: 1;
   min-width: 0;
 }
 
-.eyebrow {
-  margin-bottom: 2px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 
 .title {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 21px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
 .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  padding-left: 60px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--color-text-secondary);
-}
-
-.withIcon {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.withIcon svg {
-  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .relative {
-  font-weight: 500;
-  color: var(--color-primary);
-}
-
-.location {
-  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-success);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
-  padding-left: 60px;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-@media (max-width: 560px) {
-  .meta,
-  .actions {
-    padding-left: 0;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 14px 16px;
+    padding: 16px;
   }
+
+  .tile {
+    width: 56px;
+    height: 56px;
+  }
+
+  .dayNumber {
+    font-size: 22px;
+  }
+
+  .actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Message (proposal in a chat) ---------- */
+
+.message {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.messageHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--color-accent-soft);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-accent-text);
+}
+
+:global([data-theme='dark']) .messageHead {
+  background: transparent;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.messageBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+}
+
+.when {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--color-text);
+}
+
+.message .meta {
+  margin-top: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.messageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }

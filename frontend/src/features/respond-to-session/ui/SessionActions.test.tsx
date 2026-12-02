@@ -32,7 +32,7 @@ describe('SessionActions', () => {
   it('lets the partner answer a proposal', async () => {
     const fetchMock = mockFetch(200, session({ status: 'accepted' }))
     renderWithProviders(<SessionActions session={session()} viewerId={PARTNER} />)
-    expect(buttons()).toEqual(['Accept', 'Decline'])
+    expect(buttons()).toEqual(['Decline', 'Accept'])
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Accept' }))
     expect(fetchMock).toHaveBeenCalledWith('/api/sessions/9/accept', expect.anything())

@@ -12,8 +12,8 @@ type AddToCalendarButtonProps = {
 export function AddToCalendarButton({ session, withWhom }: AddToCalendarButtonProps) {
   if (session.status !== 'accepted') return null
   return (
-    <Button size="sm" variant="secondary" onClick={() => downloadIcs(session, withWhom)}>
-      <CalendarPlus size={14} aria-hidden="true" />
+    <Button size="md" variant="secondary" onClick={() => downloadIcs(session, withWhom)}>
+      <CalendarPlus size={15} aria-hidden="true" />
       Add to calendar
     </Button>
   )

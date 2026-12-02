@@ -30,17 +30,17 @@ export function SessionActions({ session, viewerId, groupOwnerId }: SessionActio
   } else if (!isGroup && session.status === 'proposed' && !mine && !started) {
     buttons = (
       <>
-        <Button size="sm" disabled={busy} onClick={() => respond.mutate('accept')}>
-          Accept
-        </Button>
-        <Button size="sm" variant="secondary" disabled={busy} onClick={() => respond.mutate('decline')}>
+        <Button size="md" variant="danger" disabled={busy} onClick={() => respond.mutate('decline')}>
           Decline
+        </Button>
+        <Button size="md" disabled={busy} onClick={() => respond.mutate('accept')}>
+          Accept
         </Button>
       </>
     )
   } else if (active && !started && canCancel) {
     buttons = (
-      <Button size="sm" variant="danger" disabled={busy} onClick={() => respond.mutate('cancel')}>
+      <Button size="md" variant="ghost" disabled={busy} onClick={() => respond.mutate('cancel')}>
         {session.status === 'proposed' ? 'Withdraw proposal' : 'Cancel session'}
       </Button>
     )

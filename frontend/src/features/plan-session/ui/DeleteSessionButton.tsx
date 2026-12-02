@@ -6,6 +6,7 @@ export function DeleteSessionButton({ sessionId }: { sessionId: number }) {
   const remove = useDeleteSession(sessionId)
   return (
     <ConfirmButton
+      size="md"
       confirmLabel="Delete session"
       disabled={remove.isPending}
       onConfirm={() => remove.mutate()}

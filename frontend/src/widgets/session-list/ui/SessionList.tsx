@@ -1,4 +1,4 @@
-import { CalendarDays, MessageCircle, Pencil, Plus, Users } from 'lucide-react'
+import { CalendarDays, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import {
   isPersonalSession,
@@ -7,6 +7,7 @@ import {
   sessionTarget,
   sessionThreadPath,
   useSessions,
+  type SessionScope,
   type StudySessionListItem,
 } from '@/entities/study-session'
 import { useViewer } from '@/entities/viewer'
@@ -15,22 +16,26 @@ import { DeleteSessionButton, SessionForm } from '@/features/plan-session'
 import { SessionActions } from '@/features/respond-to-session'
 import { errorMessage } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { useNow } from '@/shared/lib'
-import {
-  Alert,
-  Button,
-  ButtonLink,
-  EmptyState,
-  Panel,
-  SectionLabel,
-  Skeleton,
-} from '@/shared/ui'
+import { cx, isSameDay, useNow } from '@/shared/lib'
+import { Alert, Button, ButtonLink, EmptyState, Panel, Skeleton } from '@/shared/ui'
 import styles from './SessionList.module.css'
 
-function eyebrow(session: StudySessionListItem): string {
-  if (session.group) return `Group · ${session.group.name}`
-  if (isPersonalSession(session)) return 'Personal'
-  return `With ${sessionCompanion(session)}`
+function withWhom(session: StudySessionListItem): string {
+  if (session.group) return `group ${session.group.name}`
+  if (isPersonalSession(session)) return 'personal'
+  return `with ${sessionCompanion(session)}`
+}
+
+function needsAnswer(session: StudySessionListItem, viewerId: number): boolean {
+  return (
+    session.status === 'proposed' && session.group_id === null && session.proposer_id !== viewerId
+  )
+}
+
+function statusFor(session: StudySessionListItem, viewerId: number) {
+  if (needsAnswer(session, viewerId)) return { label: 'Needs your answer', tone: 'warning' as const }
+  if (session.status === 'proposed') return { label: 'Waiting for answer', tone: 'neutral' as const }
+  return undefined
 }
 
 /** Who may move the session: its planner, or for group sessions also the group owner. */
@@ -55,25 +60,26 @@ function SessionItem({ session, viewerId }: { session: StudySessionListItem; vie
   return (
     <SessionCard
       session={session}
-      eyebrow={eyebrow(session)}
+      eyebrow={withWhom(session)}
+      status={statusFor(session, viewerId)}
+      highlight={needsAnswer(session, viewerId)}
       actions={
         <>
+          {canEdit(session, viewerId, now) && (
+            <Button size="md" variant="ghost" onClick={() => setEditing(true)}>
+              <Pencil size={15} aria-hidden="true" />
+              Edit
+            </Button>
+          )}
+          {personal && <DeleteSessionButton sessionId={session.id} />}
+          <AddToCalendarButton session={session} withWhom={sessionCompanion(session)} />
           <SessionActions
             session={session}
             viewerId={viewerId}
             groupOwnerId={session.group?.owner_id}
           />
-          {canEdit(session, viewerId, now) && (
-            <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
-              <Pencil size={14} aria-hidden="true" />
-              Edit
-            </Button>
-          )}
-          <AddToCalendarButton session={session} withWhom={sessionCompanion(session)} />
-          {personal && <DeleteSessionButton sessionId={session.id} />}
-          {threadPath && (
-            <ButtonLink to={threadPath} size="sm" variant="ghost">
-              {session.group ? <Users size={14} aria-hidden="true" /> : <MessageCircle size={14} aria-hidden="true" />}
+          {threadPath && !needsAnswer(session, viewerId) && (
+            <ButtonLink to={threadPath} size="md">
               {session.group ? 'Open group' : 'Open chat'}
             </ButtonLink>
           )}
@@ -83,74 +89,99 @@ function SessionItem({ session, viewerId }: { session: StudySessionListItem; vie
   )
 }
 
-function SessionGroup({
-  title,
-  sessions,
-  viewerId,
-}: {
-  title: string
+/** Monday to Sunday of the week that contains `now`. */
+function weekOf(now: number): Date[] {
+  const today = new Date(now)
+  today.setHours(0, 0, 0, 0)
+  const monday = new Date(today)
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(monday)
+    day.setDate(monday.getDate() + index)
+    return day
+  })
+}
+
+type WeekStripProps = {
   sessions: StudySessionListItem[]
   viewerId: number
-}) {
-  if (sessions.length === 0) return null
+  selected: Date | null
+  onSelect: (day: Date | null) => void
+}
+
+/** This week at a glance: a dot marks days with sessions; a click shows only that day. */
+function WeekStrip({ sessions, viewerId, selected, onSelect }: WeekStripProps) {
+  const now = useNow()
+  const today = new Date(now)
   return (
-    <section className={styles.group}>
-      <SectionLabel>
-        {title} · {sessions.length}
-      </SectionLabel>
-      <div className={styles.list}>
-        {sessions.map((session) => (
-          <SessionItem key={session.id} session={session} viewerId={viewerId} />
-        ))}
-      </div>
-    </section>
+    <div className={styles.week} role="group" aria-label="This week">
+      {weekOf(now).map((day) => {
+        const onDay = sessions.filter((session) => isSameDay(new Date(session.starts_at), day))
+        const waiting = onDay.some((session) => needsAnswer(session, viewerId))
+        const isSelected = selected !== null && isSameDay(selected, day)
+        const isToday = isSameDay(day, today)
+        return (
+          <button
+            key={day.toISOString()}
+            type="button"
+            className={cx(styles.day, isToday && styles.today, isSelected && styles.daySelected)}
+            aria-pressed={isSelected}
+            aria-label={`${day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}: ${onDay.length} ${onDay.length === 1 ? 'session' : 'sessions'}`}
+            onClick={() => onSelect(isSelected ? null : day)}
+          >
+            <span className={styles.dayName}>
+              {day.toLocaleDateString('en-GB', { weekday: 'short' })}
+            </span>
+            <span className={styles.dayNumber}>{day.getDate()}</span>
+            <span
+              className={cx(styles.dot, onDay.length > 0 && styles.dotOn, waiting && styles.dotWaiting)}
+              aria-hidden="true"
+            />
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
-function PastSessions({ viewerId }: { viewerId: number }) {
-  const past = useSessions('past')
-  if (past.isPending) return <Skeleton rows={2} height={120} />
-  if (past.isError) return <Alert tone="error">{errorMessage(past.error)}</Alert>
-  if (past.data.length === 0) {
-    return (
-      <section className={styles.group}>
-        <SectionLabel>Past and cancelled</SectionLabel>
-        <p className={styles.muted}>No past sessions yet.</p>
-      </section>
-    )
-  }
-  return <SessionGroup title="Past and cancelled" sessions={past.data} viewerId={viewerId} />
-}
-
 type SessionListProps = {
+  scope: SessionScope
   /** The "plan a personal session" form is open. */
   planning: boolean
   onPlan: () => void
   onPlanningDone: () => void
 }
 
-export function SessionList({ planning, onPlan, onPlanningDone }: SessionListProps) {
+export function SessionList({ scope, planning, onPlan, onPlanningDone }: SessionListProps) {
   const { data: viewer } = useViewer()
   const viewerId = viewer?.id ?? -1
-  const [showPast, setShowPast] = useState(false)
+  const [day, setDay] = useState<Date | null>(null)
   const upcoming = useSessions('upcoming')
+  const past = useSessions('past')
+  const query = scope === 'upcoming' ? upcoming : past
 
-  const sessions = upcoming.data ?? []
-  const needsAnswer = sessions.filter((s) => s.status === 'proposed' && s.proposer_id !== viewerId)
-  const waiting = sessions.filter((s) => s.status === 'proposed' && s.proposer_id === viewerId)
-  const confirmed = sessions.filter((s) => s.status === 'accepted')
+  const all = query.data ?? []
+  const shown = day ? all.filter((session) => isSameDay(new Date(session.starts_at), day)) : all
 
   return (
     <>
+      <WeekStrip
+        sessions={[...(upcoming.data ?? []), ...(past.data ?? [])]}
+        viewerId={viewerId}
+        selected={day}
+        onSelect={setDay}
+      />
+
       {planning && (
         <div className={styles.form}>
           <SessionForm target={{ kind: 'personal' }} onDone={onPlanningDone} />
         </div>
       )}
 
-      {upcoming.isPending && <Skeleton rows={3} height={120} />}
-      {upcoming.isError && <Alert tone="error">{errorMessage(upcoming.error)}</Alert>}
-      {upcoming.isSuccess && sessions.length === 0 && !planning && (
+      {query.isPending && <Skeleton rows={3} height={112} />}
+      {query.isError && <Alert tone="error">{errorMessage(query.error)}</Alert>}
+
+      {query.isSuccess && all.length === 0 && !planning && scope === 'upcoming' && (
         <Panel>
           <EmptyState
             icon={CalendarDays}
@@ -170,22 +201,33 @@ export function SessionList({ planning, onPlan, onPlanningDone }: SessionListPro
           />
         </Panel>
       )}
+      {query.isSuccess && all.length === 0 && scope === 'past' && (
+        <EmptyState
+          icon={CalendarDays}
+          title="No past sessions yet"
+          text="Finished, declined and cancelled sessions show up here."
+        />
+      )}
+      {query.isSuccess && all.length > 0 && shown.length === 0 && day && (
+        <EmptyState
+          compact
+          icon={CalendarDays}
+          title={`Nothing on ${day.toLocaleDateString('en-GB', { weekday: 'long' })}`}
+          text={scope === 'upcoming' ? 'This day is free.' : 'No past sessions on this day.'}
+          action={
+            <Button size="sm" variant="secondary" onClick={() => setDay(null)}>
+              Show all days
+            </Button>
+          }
+        />
+      )}
 
-      <SessionGroup title="Needs your answer" sessions={needsAnswer} viewerId={viewerId} />
-      <SessionGroup title="Upcoming" sessions={confirmed} viewerId={viewerId} />
-      <SessionGroup title="Waiting for your partner" sessions={waiting} viewerId={viewerId} />
-
-      {showPast ? (
-        <PastSessions viewerId={viewerId} />
-      ) : (
-        <Button
-          className={styles.pastToggle}
-          variant="ghost"
-          size="sm"
-          onClick={() => setShowPast(true)}
-        >
-          Show past and cancelled sessions
-        </Button>
+      {shown.length > 0 && (
+        <div className={styles.list}>
+          {shown.map((session) => (
+            <SessionItem key={session.id} session={session} viewerId={viewerId} />
+          ))}
+        </div>
       )}
     </>
   )
