@@ -102,6 +102,11 @@ npm test
 npm run lint && npm run build
 ```
 
+The backend tests run on SQLite by default. Row-lock tests for simultaneous requests (two students
+accepting the last group spot, crossing study requests) need PostgreSQL: point
+`TEST_DATABASE_URL` at an empty database, e.g.
+`TEST_DATABASE_URL=postgresql+asyncpg://studybuddy:studybuddy@localhost:5433/studybuddy_test pytest`.
+
 ## Deployment (free tier)
 
 | Part | Service |
@@ -115,24 +120,31 @@ Push the repository to GitHub first; all three services deploy from it.
 1. **Neon** — create a project (region: Frankfurt). Copy the **direct** connection string, not the
    `-pooler` one, e.g. `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`.
    The backend converts it for its async driver by itself.
-2. **Render** — New → Blueprint → choose the repository. `render.yaml` creates the `studybuddy-api`
-   service. Fill in `DATABASE_URL` (from Neon); leave `CORS_ORIGINS` and `APP_URL` for step 4.
-   Migrations run on every start. Check `https://studybuddy-api.onrender.com/api/health`.
-3. **Vercel** — Add New → Project → the repository, **Root Directory: `frontend`** (Vite is
+2. **Resend** — free email API (Render's free plan blocks SMTP ports). Create an API key at
+   [resend.com](https://resend.com) and verify the domain you send from.
+3. **Render** — New → Blueprint → choose the repository. `render.yaml` creates the `studybuddy-api`
+   service with `APP_ENV=production`. Fill in `DATABASE_URL` (from Neon), `RESEND_API_KEY` and
+   `SMTP_FROM` (e.g. `StudyBuddy <no-reply@your.domain>`); leave `CORS_ORIGINS` and `APP_URL` for
+   step 5. Migrations run on every start. Check `https://studybuddy-api.onrender.com/api/health`:
+   it answers `{"status": "ok", "database": "ok"}` only when the database is reachable.
+4. **Vercel** — Add New → Project → the repository, **Root Directory: `frontend`** (Vite is
    detected). Add the environment variable
    `VITE_API_URL=https://studybuddy-api.onrender.com/api` and deploy.
-4. Back in Render, set `CORS_ORIGINS` and `APP_URL` to the Vercel address
+5. Back in Render, set `CORS_ORIGINS` and `APP_URL` to the Vercel address
    (e.g. `https://studybuddy.vercel.app`) and save; the service restarts.
 
 Things to know about the free plans:
 
 - The Render service sleeps after 15 minutes without traffic; the first request then takes about a
   minute. Open the site a minute before showing it.
-- Free Render services cannot send email over the usual SMTP ports, so emails are written to the
-  service log (`EMAIL_BACKEND=console`): Render → studybuddy-api → Logs shows each verification code.
-  For real emails use a provider that accepts SMTP on port 2525 (for example Brevo) and set
-  `EMAIL_BACKEND=smtp`, `SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
-  `SMTP_STARTTLS=true`.
+- With `APP_ENV=production` the backend refuses to start when students could not receive their
+  verification code (`EMAIL_BACKEND=console`, or `resend` without a key) or when `SECRET_KEY` is
+  the default; the error is in Render → Logs. An SMTP provider that accepts port 2525 (e.g. Brevo)
+  works too: `EMAIL_BACKEND=smtp`, `SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USERNAME`,
+  `SMTP_PASSWORD`, `SMTP_STARTTLS=true`. For a private demo without email set
+  `EMAIL_VERIFICATION_REQUIRED=false` instead.
+- Sign-in and sign-up are rate-limited per account and per client address (in process memory,
+  which matches the single backend process).
 - Session reminders and demo-student replies happen only while the backend is awake.
 
 ## Architecture
