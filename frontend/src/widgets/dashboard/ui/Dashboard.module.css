@@ -27,7 +27,7 @@
 }
 
 .more:hover {
-  color: var(--color-primary);
+  color: var(--color-text);
 }
 
 .progressText {
@@ -80,9 +80,9 @@
 }
 
 .stepDone .check {
-  border-color: var(--color-success);
-  background: var(--color-success);
-  color: #fff;
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-accent);
 }
 
 .stepLabel {
@@ -150,26 +150,41 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-ink);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--color-accent);
+}
+
+:global([data-theme='dark']) .date {
+  color: var(--color-on-ink);
 }
 
 .date strong {
-  font-size: 16px;
-  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--color-on-ink);
 }
 
 .score {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--color-surface-2);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.scoreStrong {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .time {
@@ -184,9 +199,9 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-surface-2);
-  color: var(--color-text-muted);
+  color: var(--color-text);
 }
 
 .me {
@@ -197,14 +212,15 @@
 }
 
 .meName {
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .label {
-  margin: 14px 0 6px;
+  margin: 16px 0 8px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text-muted);
 }
 
@@ -217,17 +233,17 @@
   display: grid;
   flex: 1;
   place-items: center;
-  height: 26px;
-  border-radius: 6px;
-  background: var(--color-surface-2);
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-surface-3);
   font-size: 11px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  font-weight: 600;
+  color: var(--color-text-faint);
 }
 
 .dayOn {
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
 }
 
 .formatLine {
@@ -251,7 +267,8 @@
 }
 
 .quiet a {
-  color: var(--color-primary);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 @media (max-width: 960px) {

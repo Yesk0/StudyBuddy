@@ -191,7 +191,9 @@ function SuggestedPartners() {
                   </span>
                   <span className={styles.rowMeta}>{match.shared_courses.join(', ')}</span>
                 </span>
-                <span className={styles.score}>{match.score}%</span>
+                <span className={cx(styles.score, match.score >= 80 && styles.scoreStrong)}>
+                  {match.score}%
+                </span>
               </Link>
             </li>
           ))}
@@ -205,7 +207,7 @@ function ProfileSummaryCard({ profile }: { profile: Profile }) {
   return (
     <Panel className={styles.card}>
       <div className={styles.me}>
-        <Avatar name={profile.full_name} size={44} />
+        <Avatar name={profile.full_name} size={44} self />
         <div className={styles.rowMain}>
           <span className={styles.meName}>{profile.full_name}</span>
           <span className={styles.rowMeta}>
