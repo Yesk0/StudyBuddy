@@ -11,6 +11,7 @@ from app import models  # noqa: F401 - registers all tables on Base.metadata
 from app.common.exceptions import AppError
 from app.core.config import settings
 from app.modules.auth.router import router as auth_router
+from app.modules.bots.service import run_bot_loop
 from app.modules.chat.router import router as chat_router
 from app.modules.forum.router import router as forum_router
 from app.modules.groups.router import router as groups_router
@@ -24,12 +25,20 @@ from app.modules.study_sessions.router import router as sessions_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    reminders = asyncio.create_task(run_reminder_loop()) if settings.reminders_enabled else None
+    loops = [
+        loop
+        for enabled, loop in (
+            (settings.reminders_enabled, run_reminder_loop),
+            (settings.bots_enabled, run_bot_loop),
+        )
+        if enabled
+    ]
+    tasks = [asyncio.create_task(loop()) for loop in loops]
     yield
-    if reminders:
-        reminders.cancel()
+    for task in tasks:
+        task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
-            await reminders
+            await task
 
 
 app = FastAPI(title="StudyBuddy API", lifespan=lifespan)

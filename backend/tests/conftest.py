@@ -11,6 +11,7 @@ os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{TEST_DB.as_posix()}"
 os.environ["ALLOWED_EMAIL_DOMAINS"] = ""
 os.environ["EMAIL_BACKEND"] = "memory"
 os.environ["REMINDERS_ENABLED"] = "false"
+os.environ["BOTS_ENABLED"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 

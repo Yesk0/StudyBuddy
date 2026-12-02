@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     reminders_enabled: bool = True
     reminder_check_seconds: int = 60
 
+    # Demo students that answer requests, chats and forum posts (see app/modules/bots).
+    bots_enabled: bool = True
+    bot_tick_seconds: float = 3
+
     @field_validator("database_url")
     @classmethod
     def use_async_driver(cls, url: str) -> str:

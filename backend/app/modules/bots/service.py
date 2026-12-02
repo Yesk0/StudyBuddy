@@ -1,0 +1,315 @@
+"""Demo students: created once, then a background loop answers what real students send them.
+
+Every action goes through the regular services, so bots obey the same rules as people and
+their answers reach the browser through the same realtime events.
+"""
+
+import asyncio
+import logging
+import secrets
+from collections.abc import Awaitable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.common.exceptions import AppError, NotFoundError
+from app.core.config import settings
+from app.core.database import SessionFactory
+from app.core.security import hash_password
+from app.core.time import utcnow
+from app.modules.bots import replies, repository
+from app.modules.bots.personas import GROUPS, PERSONAS, POSTS, Persona
+from app.modules.chat import service as chat
+from app.modules.chat.models import Connection
+from app.modules.forum import service as forum
+from app.modules.forum.schemas import PostCreate
+from app.modules.groups import membership
+from app.modules.groups import service as groups
+from app.modules.groups.schemas import GroupCreate
+from app.modules.profiles import service as profiles
+from app.modules.profiles.schemas import ProfileUpdate
+from app.modules.study_requests import service as study_requests
+from app.modules.study_requests.schemas import StudyRequestCreate
+from app.modules.study_sessions import service as study_sessions
+from app.modules.users.models import User
+
+logger = logging.getLogger(__name__)
+
+# Bots wait a little before answering, so it feels like a person replied.
+REPLY_DELAY = timedelta(seconds=2)
+# A new student gets an invitation from a bot shortly after filling in the profile.
+INVITE_DELAY = timedelta(seconds=10)
+
+PERSONA_BY_EMAIL = {persona.email: persona for persona in PERSONAS}
+
+
+@dataclass(frozen=True)
+class Bot:
+    user: User
+    persona: Persona
+
+
+Bots = dict[int, Bot]
+
+
+async def load_bots(session: AsyncSession) -> Bots:
+    return {
+        user.id: Bot(user, PERSONA_BY_EMAIL[user.email])
+        for user in await repository.list_bots(session)
+        if user.email in PERSONA_BY_EMAIL
+    }
+
+
+# --- Seeding ---------------------------------------------------------------------------------
+
+
+async def _create_bot(session: AsyncSession, persona: Persona) -> User:
+    user = User(
+        email=persona.email,
+        # Nobody can sign in as a bot: the password is random and never stored anywhere.
+        password_hash=hash_password(secrets.token_urlsafe(32)),
+        is_bot=True,
+        email_verified_at=utcnow(),
+    )
+    session.add(user)
+    await session.flush()
+    await profiles.upsert_profile(
+        session,
+        user,
+        ProfileUpdate(
+            full_name=persona.full_name,
+            university=persona.university,
+            year_of_study=persona.year_of_study,
+            major=persona.major,
+            courses=list(persona.courses),
+            study_format=persona.study_format,
+            study_days=list(persona.study_days),
+        ),
+    )
+    return user
+
+
+async def _seed_content(session: AsyncSession, by_key: dict[str, User]) -> None:
+    for seed_group in GROUPS:
+        owner = by_key[seed_group.owner]
+        group = await groups.create_group(
+            session,
+            owner,
+            GroupCreate(
+                name=seed_group.name,
+                course=seed_group.course,
+                description=seed_group.description,
+                max_members=seed_group.max_members,
+            ),
+        )
+        for key in seed_group.members:
+            detail = await membership.request_to_join(session, by_key[key], group.id, "")
+            assert detail.my_request is not None
+            await membership.respond_to_join(session, owner, detail.my_request.id, "accept")
+        for key, text in seed_group.chat:
+            await groups.send_group_message(session, by_key[key], group.id, text)
+
+    for seed_post in POSTS:
+        post = await forum.create_post(
+            session,
+            by_key[seed_post.author],
+            PostCreate(title=seed_post.title, body=seed_post.body, course=seed_post.course),
+        )
+        for key, text in seed_post.comments:
+            await forum.add_comment(session, by_key[key], post.id, text)
+
+
+async def seed(session: AsyncSession) -> int:
+    """Creates missing demo students; groups and posts only on the very first run."""
+    existing = {bot.persona.key: bot.user for bot in (await load_bots(session)).values()}
+    by_key = dict(existing)
+    for persona in PERSONAS:
+        if persona.key not in by_key:
+            by_key[persona.key] = await _create_bot(session, persona)
+    if not existing:
+        await _seed_content(session, by_key)
+    return len(by_key) - len(existing)
+
+
+# --- Reactions -------------------------------------------------------------------------------
+
+
+async def _best_bot_for(session: AsyncSession, bots: Bots, user_id: int) -> tuple[Bot, str] | None:
+    """The bot sharing most courses with the student, and one shared course."""
+    found = await profiles.list_profiles(session, [user_id, *bots])
+    student = found.get(user_id)
+    if student is None:
+        return None
+    student_courses = {course.id: course.name for course in student.courses}
+    best: tuple[int, Bot, str] | None = None
+    for bot_id, bot in bots.items():
+        shared = [student_courses[c.id] for c in found[bot_id].courses if c.id in student_courses]
+        if shared and (best is None or len(shared) > best[0]):
+            best = (len(shared), bot, shared[0])
+    return (best[1], best[2]) if best else None
+
+
+async def _attempt(session: AsyncSession, action: Awaitable[object]) -> int:
+    """Runs one reaction; a rule violation (someone changed the data meanwhile) skips it."""
+    try:
+        await action
+    except AppError:
+        await session.rollback()
+        logger.debug("Bot action skipped", exc_info=True)
+        return 0
+    return 1
+
+
+async def _connection(session: AsyncSession, connection_id: int) -> Connection:
+    connection = await chat.get_connection(session, connection_id)
+    if connection is None:
+        raise NotFoundError("Chat not found")
+    return connection
+
+
+def _bot_in(bots: Bots, user_ids: tuple[int, int]) -> Bot:
+    return next(bots[user_id] for user_id in user_ids if user_id in bots)
+
+
+async def _accept_request(session: AsyncSession, bot: Bot, request_id: int) -> None:
+    read = await study_requests.respond(session, bot.user, request_id, "accept")
+    if read.connection_id is not None:
+        text = replies.greeting(bot.persona, read.course)
+        await chat.send_message(session, bot.user, read.connection_id, text)
+
+
+async def _answer_chat(
+    session: AsyncSession, bots: Bots, connection_id: int, message_id: int, body: str
+) -> None:
+    connection = await _connection(session, connection_id)
+    bot = _bot_in(bots, chat.participants(connection))
+    text = replies.chat_reply(bot.persona, body, message_id)
+    await chat.send_message(session, bot.user, connection_id, text)
+
+
+async def _accept_session(
+    session: AsyncSession, bots: Bots, session_id: int, connection_id: int, title: str
+) -> None:
+    connection = await _connection(session, connection_id)
+    bot = _bot_in(bots, chat.participants(connection))
+    await study_sessions.respond(session, bot.user, session_id, "accept")
+    await chat.send_message(session, bot.user, connection_id, replies.session_accepted(title))
+
+
+async def _answer_join(
+    session: AsyncSession, owner: Bot, request_id: int, group_id: int, user_id: int
+) -> None:
+    group = await groups.get_group(session, group_id)
+    if len(await groups.member_ids(session, group_id)) >= group.max_members:
+        await membership.respond_to_join(session, owner.user, request_id, "decline")
+        return
+    await membership.respond_to_join(session, owner.user, request_id, "accept")
+    name = (await profiles.get_summaries(session, [user_id]))[user_id].full_name
+    await groups.send_group_message(session, owner.user, group_id, replies.group_welcome(name))
+
+
+async def _answer_group_chat(
+    session: AsyncSession, bots: Bots, group_id: int, message_id: int, body: str
+) -> None:
+    members = await repository.group_bot_members(session, group_id, bots)
+    bot = bots[members[message_id % len(members)]]
+    text = replies.chat_reply(bot.persona, body, message_id)
+    await groups.send_group_message(session, bot.user, group_id, text)
+
+
+async def _send_request(
+    session: AsyncSession, bot: Bot, receiver_id: int, course: str | None, message: str
+) -> None:
+    await study_requests.create_request(
+        session,
+        bot.user,
+        StudyRequestCreate(receiver_id=receiver_id, course=course, message=message),
+    )
+
+
+async def _comment_post(
+    session: AsyncSession, bots: Bots, post_id: int, author_id: int, course_id: int | None
+) -> None:
+    course = (
+        (await profiles.course_names(session, [course_id])).get(course_id) if course_id else None
+    )
+    match = await _best_bot_for(session, bots, author_id)
+    bot = match[0] if match else bots[sorted(bots)[post_id % len(bots)]]
+    await forum.add_comment(session, bot.user, post_id, replies.forum_comment(course))
+    # Already partners or a request is pending: the comment alone is enough.
+    await _attempt(
+        session, _send_request(session, bot, author_id, course or (match[1] if match else None), "")
+    )
+
+
+async def _greet(session: AsyncSession, bots: Bots, connection_id: int) -> None:
+    """The first message in a chat that started when a student accepted a bot's invitation."""
+    connection = await _connection(session, connection_id)
+    bot = _bot_in(bots, chat.participants(connection))
+    student_id = chat.partner_id(connection, bot.user.id)
+    match = await _best_bot_for(session, {bot.user.id: bot}, student_id)
+    text = replies.greeting(bot.persona, match[1] if match else None)
+    await chat.send_message(session, bot.user, connection_id, text)
+
+
+async def _invite(session: AsyncSession, bots: Bots, student_id: int) -> None:
+    match = await _best_bot_for(session, bots, student_id)
+    if match is not None:
+        bot, course = match
+        message = replies.invitation(bot.persona, course)
+        await _send_request(session, bot, student_id, course, message)
+
+
+async def act(session: AsyncSession, now: datetime | None = None) -> int:
+    """Answers everything that waited long enough. Returns the number of things done."""
+    now = now or utcnow()
+    bots = await load_bots(session)
+    if not bots:
+        return 0
+    before = now - REPLY_DELAY
+    jobs: list[Awaitable[object]] = []
+
+    for request in await repository.pending_requests_to(session, bots, before):
+        jobs.append(_accept_request(session, bots[request.receiver_id], request.id))
+    for connection in await repository.silent_chats(session, bots, before):
+        jobs.append(_greet(session, bots, connection.id))
+    for message in await repository.unanswered_chats(session, bots, before):
+        assert message.connection_id is not None
+        jobs.append(_answer_chat(session, bots, message.connection_id, message.id, message.body))
+    for proposal in await repository.proposed_sessions_to(session, bots, before):
+        assert proposal.connection_id is not None
+        jobs.append(
+            _accept_session(session, bots, proposal.id, proposal.connection_id, proposal.title)
+        )
+    for join, owner_id in await repository.pending_joins_to(session, bots, before):
+        jobs.append(_answer_join(session, bots[owner_id], join.id, join.group_id, join.user_id))
+    for message in await repository.unanswered_group_chats(session, bots, before):
+        assert message.group_id is not None
+        jobs.append(_answer_group_chat(session, bots, message.group_id, message.id, message.body))
+    for post in await repository.posts_without_bot_comment(session, bots, before):
+        jobs.append(_comment_post(session, bots, post.id, post.author_id, post.course_id))
+    for profile in await repository.students_without_bot_contact(session, bots, now - INVITE_DELAY):
+        jobs.append(_invite(session, bots, profile.user_id))
+
+    done = 0
+    for job in jobs:
+        done += await _attempt(session, job)
+    return done
+
+
+async def run_bot_loop() -> None:
+    try:
+        async with SessionFactory() as session:
+            created = await seed(session)
+            if created:
+                logger.info("Created %s demo students", created)
+    except Exception:
+        logger.exception("Creating demo students failed")
+    while True:
+        try:
+            async with SessionFactory() as session:
+                await act(session)
+        except Exception:
+            logger.exception("Demo students failed to act")
+        await asyncio.sleep(settings.bot_tick_seconds)
