@@ -2,48 +2,113 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  height: 56px;
-  padding: 0 24px;
+  height: 77px;
+  padding: 0 48px;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-bg);
 }
 
 .brand {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.steps {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 16px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-faint);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.current {
   font-weight: 600;
-  letter-spacing: -0.02em;
   color: var(--color-text);
-  text-decoration: none;
+}
+
+.current .dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.done {
+  color: var(--color-text-secondary);
+}
+
+.done .dot {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-accent);
+}
+
+.line {
+  width: 40px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-border-strong);
+}
+
+.lineDone {
+  background: var(--color-ink);
 }
 
 .end {
   display: flex;
+  grid-column: 3;
+  justify-self: end;
   align-items: center;
   gap: 16px;
 }
 
-.progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.compact {
+  display: none;
   font-size: 13px;
+  font-weight: 600;
   color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 820px) {
   .header {
+    grid-template-columns: 1fr auto;
+    height: 64px;
     padding: 0 12px 0 16px;
   }
 
-  .progress {
-    gap: 8px;
+  .steps {
+    display: none;
+  }
+
+  .end {
+    grid-column: 2;
+  }
+
+  .compact {
+    display: inline;
   }
 }

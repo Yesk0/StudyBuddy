@@ -1,1 +1,1 @@
-export { AppTopBar, MobileTabBar } from './ui/AppNavigation'
+export { AppSidebar, AppTopBar, MobileTabBar } from './ui/AppNavigation'
