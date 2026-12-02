@@ -9,6 +9,9 @@ export function toProfileDto(draft: ProfileDraft): ProfileDto {
     courses: draft.courses,
     study_format: draft.studyFormat,
     study_days: draft.studyDays,
+    study_times: draft.studyTimes,
+    about: draft.about.trim(),
+    study_style: draft.studyStyle.trim(),
   }
 }
 
@@ -22,5 +25,8 @@ export function toProfileDraft(profile: Profile): ProfileDraft {
     courses: profile.courses,
     studyFormat: profile.study_format,
     studyDays: profile.study_days,
+    studyTimes: profile.study_times ?? [],
+    about: profile.about ?? '',
+    studyStyle: profile.study_style ?? '',
   }
 }

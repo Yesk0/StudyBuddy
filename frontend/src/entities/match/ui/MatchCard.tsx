@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import {
   STUDY_DAY_OPTIONS,
   studyFormatLabel,
+  studyTimesLabel,
   yearLabel,
 } from '@/entities/profile/@x/student'
 import { cx } from '@/shared/lib'
-import { Avatar, BotBadge, Tag, TagList } from '@/shared/ui'
+import { Avatar, Tag, TagList } from '@/shared/ui'
 import type { MatchCandidate } from '../model/types'
 import styles from './MatchCard.module.css'
 
@@ -28,11 +29,10 @@ export function MatchCard({ match, actions, below, highlight = false }: MatchCar
   return (
     <article className={styles.card}>
       <header className={styles.head}>
-        <Avatar name={match.full_name} size={48} bot={match.is_bot} />
+        <Avatar name={match.full_name} size={48} />
         <div className={styles.identity}>
           <h3 className={styles.name}>
             {match.full_name}
-            {match.is_bot && <BotBadge />}
           </h3>
           <p className={styles.meta}>
             {yearLabel(match.year_of_study)} · {match.major}
@@ -46,6 +46,8 @@ export function MatchCard({ match, actions, below, highlight = false }: MatchCar
           <span>match</span>
         </span>
       </header>
+
+      {match.about && <p className={styles.about}>{match.about}</p>}
 
       <TagList aria-label="Shared courses">
         {match.shared_courses.map((course) => (
@@ -70,7 +72,9 @@ export function MatchCard({ match, actions, below, highlight = false }: MatchCar
             </span>
           ))}
         </div>
-        <span className={styles.format}>{studyFormatLabel(match.study_format)}</span>
+        <span className={styles.format}>
+          {studyTimesLabel(match.study_times)} · {studyFormatLabel(match.study_format)}
+        </span>
       </div>
 
       {actions && <div className={styles.actions}>{actions}</div>}

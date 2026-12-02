@@ -1,11 +1,25 @@
 import { useState } from 'react'
 import {
+  ABOUT_MAX_LENGTH,
   STUDY_DAY_OPTIONS,
   STUDY_FORMAT_OPTIONS,
+  STUDY_STYLE_MAX_LENGTH,
+  STUDY_TIME_OPTIONS,
   type ProfileDraft,
   type StudyDay,
+  type StudyTime,
 } from '@/entities/profile'
-import { Chip, ChipGroup, Divider, FormCard, InfoBox, SectionLabel, Segmented } from '@/shared/ui'
+import {
+  Chip,
+  ChipGroup,
+  Divider,
+  FormCard,
+  InfoBox,
+  SectionLabel,
+  Segmented,
+  TextArea,
+  TextField,
+} from '@/shared/ui'
 import styles from './StudyPreferencesStep.module.css'
 
 type StudyPreferencesStepProps = {
@@ -35,6 +49,15 @@ export function StudyPreferencesStep({
         )
     onChange({ studyDays })
     setDaysError(null)
+  }
+
+  const toggleTime = (time: StudyTime) => {
+    const studyTimes = draft.studyTimes.includes(time)
+      ? draft.studyTimes.filter((selected) => selected !== time)
+      : STUDY_TIME_OPTIONS.map(({ value }) => value).filter(
+          (value) => value === time || draft.studyTimes.includes(value),
+        )
+    onChange({ studyTimes })
   }
 
   const handleSubmit = () => {
@@ -69,7 +92,7 @@ export function StudyPreferencesStep({
         />
       </div>
 
-      <div role="group" aria-labelledby="study-days-title">
+      <div role="group" aria-labelledby="study-days-title" className={styles.group}>
         <p id="study-days-title" className={styles.groupTitle}>
           Best days to study
         </p>
@@ -87,6 +110,44 @@ export function StudyPreferencesStep({
           ))}
         </ChipGroup>
       </div>
+
+      <div role="group" aria-labelledby="study-times-title" className={styles.group}>
+        <p id="study-times-title" className={styles.groupTitle}>
+          Time of day <span className={styles.optional}>optional</span>
+        </p>
+        <ChipGroup>
+          {STUDY_TIME_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              aria-pressed={draft.studyTimes.includes(option.value)}
+              selected={draft.studyTimes.includes(option.value)}
+              title={option.hours}
+              onClick={() => toggleTime(option.value)}
+            >
+              {option.label}
+            </Chip>
+          ))}
+        </ChipGroup>
+      </div>
+
+      <div className={styles.group}>
+        <TextArea
+          title="Interests (optional)"
+          placeholder="e.g. Backend development, chess, Kaggle competitions"
+          maxLength={ABOUT_MAX_LENGTH}
+          rows={2}
+          value={draft.about}
+          supportingText={`${draft.about.length}/${ABOUT_MAX_LENGTH}`}
+          onChange={(about) => onChange({ about })}
+        />
+      </div>
+      <TextField
+        title="How you like to study (optional)"
+        placeholder="e.g. Solving past exams together and explaining out loud"
+        maxLength={STUDY_STYLE_MAX_LENGTH}
+        value={draft.studyStyle}
+        onChange={(studyStyle) => onChange({ studyStyle })}
+      />
 
       <Divider className={styles.divider} />
       <InfoBox className={styles.note}>You can change these preferences at any time.</InfoBox>

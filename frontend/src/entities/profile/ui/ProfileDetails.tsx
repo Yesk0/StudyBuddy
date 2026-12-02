@@ -1,7 +1,17 @@
-import { BookOpen, CalendarDays, GraduationCap, Layers, MapPin, School } from 'lucide-react'
+import {
+  BookOpen,
+  CalendarDays,
+  Clock,
+  GraduationCap,
+  Layers,
+  Lightbulb,
+  MapPin,
+  School,
+  Sparkles,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Avatar, Tag, TagList } from '@/shared/ui'
-import { studyDayLabel, studyFormatLabel, yearLabel } from '../model/constants'
+import { studyDayLabel, studyFormatLabel, studyTimesLabel, yearLabel } from '../model/constants'
 import type { Profile } from '../model/types'
 import styles from './ProfileDetails.module.css'
 
@@ -57,6 +67,26 @@ export function ProfileDetails({ profile, actions }: { profile: Profile; actions
             ))}
           </TagList>
         </dd>
+        <dt className={styles.label}>
+          <Clock size={15} aria-hidden="true" /> Time of day
+        </dt>
+        <dd className={styles.value}>{studyTimesLabel(profile.study_times ?? [])}</dd>
+        {profile.about && (
+          <>
+            <dt className={styles.label}>
+              <Sparkles size={15} aria-hidden="true" /> Interests
+            </dt>
+            <dd className={styles.value}>{profile.about}</dd>
+          </>
+        )}
+        {profile.study_style && (
+          <>
+            <dt className={styles.label}>
+              <Lightbulb size={15} aria-hidden="true" /> How I study
+            </dt>
+            <dd className={styles.value}>{profile.study_style}</dd>
+          </>
+        )}
       </dl>
     </>
   )

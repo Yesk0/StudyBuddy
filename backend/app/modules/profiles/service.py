@@ -28,6 +28,9 @@ def to_read(profile: Profile, email: str) -> ProfileRead:
         courses=[course.name for course in profile.courses],
         study_format=profile.study_format,
         study_days=profile.study_days,
+        study_times=profile.study_times or [],
+        about=profile.about or "",
+        study_style=profile.study_style or "",
     )
 
 
@@ -120,6 +123,9 @@ async def upsert_profile(session: AsyncSession, user: User, data: ProfileUpdate)
     profile.major = data.major
     profile.study_format = data.study_format
     profile.study_days = list(data.study_days)
+    profile.study_times = list(data.study_times)
+    profile.about = data.about
+    profile.study_style = data.study_style
 
     await session.commit()
     await session.refresh(profile, ["courses"])

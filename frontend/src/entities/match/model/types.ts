@@ -1,4 +1,4 @@
-import type { StudyDay, StudyFormat } from '@/entities/profile/@x/student'
+import type { StudyDay, StudyFormat, StudyTime } from '@/entities/profile/@x/student'
 
 export type MatchStatus = 'none' | 'outgoing' | 'incoming' | 'connected' | 'declined'
 
@@ -8,8 +8,10 @@ export type MatchCandidate = {
   university: string
   year_of_study: number
   major: string
-  is_bot: boolean
   study_format: StudyFormat
+  study_times: StudyTime[]
+  about: string
+  study_style: string
   shared_courses: string[]
   shared_days: StudyDay[]
   score: number

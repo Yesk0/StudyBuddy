@@ -2,6 +2,8 @@ export type StudyFormat = 'in_person' | 'online' | 'either'
 
 export type StudyDay = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
+export type StudyTime = 'morning' | 'afternoon' | 'evening'
+
 export type ProfileDraft = {
   fullName: string
   email: string
@@ -11,6 +13,10 @@ export type ProfileDraft = {
   courses: string[]
   studyFormat: StudyFormat
   studyDays: StudyDay[]
+  /** Empty means any time of the day. */
+  studyTimes: StudyTime[]
+  about: string
+  studyStyle: string
 }
 
 export type ProfileDto = {
@@ -21,6 +27,9 @@ export type ProfileDto = {
   courses: string[]
   study_format: StudyFormat
   study_days: StudyDay[]
+  study_times: StudyTime[]
+  about: string
+  study_style: string
 }
 
 /** The public part of a profile that other students can see. */
@@ -30,8 +39,6 @@ export type ProfileSummary = {
   university: string
   year_of_study: number
   major: string
-  /** A demo student run by the server. */
-  is_bot: boolean
 }
 
 export type Profile = ProfileSummary & {
@@ -39,4 +46,7 @@ export type Profile = ProfileSummary & {
   courses: string[]
   study_format: StudyFormat
   study_days: StudyDay[]
+  study_times: StudyTime[]
+  about: string
+  study_style: string
 }

@@ -15,6 +15,7 @@ import { useMatches } from '@/entities/match'
 import {
   STUDY_DAY_OPTIONS,
   studyFormatLabel,
+  studyTimesLabel,
   useMyProfile,
   yearLabel,
   type Profile,
@@ -31,7 +32,6 @@ import { ROUTES } from '@/shared/config'
 import { cx, formatShortTimestamp } from '@/shared/lib'
 import {
   Avatar,
-  BotBadge,
   ButtonLink,
   CardHeader,
   EmptyState,
@@ -184,10 +184,10 @@ function SuggestedPartners() {
           {fresh.slice(0, LIST_SIZE).map((match) => (
             <li key={match.user_id}>
               <Link to={ROUTES.matches} className={styles.row}>
-                <Avatar name={match.full_name} size={34} bot={match.is_bot} />
+                <Avatar name={match.full_name} size={34} />
                 <span className={styles.rowMain}>
                   <span className={styles.rowTitle}>
-                    {match.full_name} {match.is_bot && <BotBadge />}
+                    {match.full_name}
                   </span>
                   <span className={styles.rowMeta}>{match.shared_courses.join(', ')}</span>
                 </span>
@@ -234,7 +234,10 @@ function ProfileSummaryCard({ profile }: { profile: Profile }) {
           </span>
         ))}
       </div>
-      <p className={styles.formatLine}>Prefers {studyFormatLabel(profile.study_format).toLowerCase()}</p>
+      <p className={styles.formatLine}>
+        {studyTimesLabel(profile.study_times ?? [])} · prefers{' '}
+        {studyFormatLabel(profile.study_format).toLowerCase()}
+      </p>
       <ButtonLink to={ROUTES.profileEdit} size="sm" variant="secondary" className={styles.wide}>
         Edit profile
       </ButtonLink>

@@ -1,4 +1,4 @@
-import type { ProfileDraft, StudyDay, StudyFormat } from './types'
+import type { ProfileDraft, StudyDay, StudyFormat, StudyTime } from './types'
 
 export const YEAR_OPTIONS = [
   { value: '1', label: '1st year' },
@@ -24,6 +24,15 @@ export const STUDY_DAY_OPTIONS: { value: StudyDay; label: string }[] = [
   { value: 'sun', label: 'Sun' },
 ]
 
+export const STUDY_TIME_OPTIONS: { value: StudyTime; label: string; hours: string }[] = [
+  { value: 'morning', label: 'Mornings', hours: '9:00–12:00' },
+  { value: 'afternoon', label: 'Afternoons', hours: '13:00–17:00' },
+  { value: 'evening', label: 'Evenings', hours: 'after 18:00' },
+]
+
+export const ABOUT_MAX_LENGTH = 300
+export const STUDY_STYLE_MAX_LENGTH = 200
+
 export const EMPTY_PROFILE_DRAFT: ProfileDraft = {
   fullName: '',
   email: '',
@@ -33,6 +42,9 @@ export const EMPTY_PROFILE_DRAFT: ProfileDraft = {
   courses: [],
   studyFormat: 'either',
   studyDays: ['mon', 'wed', 'fri'],
+  studyTimes: [],
+  about: '',
+  studyStyle: '',
 }
 
 export function yearLabel(year: number): string {
@@ -41,6 +53,15 @@ export function yearLabel(year: number): string {
 
 export function studyFormatLabel(format: StudyFormat): string {
   return STUDY_FORMAT_OPTIONS.find((option) => option.value === format)?.label ?? format
+}
+
+/** "Evenings", "Mornings, afternoons" or "Any time". */
+export function studyTimesLabel(times: StudyTime[]): string {
+  if (times.length === 0 || times.length === STUDY_TIME_OPTIONS.length) return 'Any time'
+  const labels = STUDY_TIME_OPTIONS.filter((option) => times.includes(option.value)).map(
+    (option) => option.label,
+  )
+  return [labels[0], ...labels.slice(1).map((label) => label.toLowerCase())].join(', ')
 }
 
 export function studyDayLabel(day: StudyDay): string {
