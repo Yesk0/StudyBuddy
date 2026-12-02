@@ -44,6 +44,7 @@ class ProfileSummary(BaseModel):
     university: str
     year_of_study: int
     major: str
+    is_bot: bool = False
 
 
 class ProfileRead(ProfileSummary):

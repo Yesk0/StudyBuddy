@@ -65,6 +65,7 @@ def _candidate(me: Profile, profile: Profile, relationship: Relationship) -> Mat
         university=profile.university,
         year_of_study=profile.year_of_study,
         major=profile.major,
+        is_bot=profile.user.is_bot,
         study_format=profile.study_format,
         shared_courses=shared_courses,
         shared_days=shared_days,

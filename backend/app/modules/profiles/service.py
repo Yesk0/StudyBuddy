@@ -38,6 +38,7 @@ def to_summary(profile: Profile) -> ProfileSummary:
         university=profile.university,
         year_of_study=profile.year_of_study,
         major=profile.major,
+        is_bot=profile.user.is_bot,
     )
 
 

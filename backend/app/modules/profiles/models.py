@@ -4,6 +4,7 @@ from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Tabl
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.modules.users.models import User
 
 profile_courses = Table(
     "profile_courses",
@@ -52,3 +53,4 @@ class Profile(Base):
     courses: Mapped[list[Course]] = relationship(
         secondary=profile_courses, lazy="selectin", order_by=Course.name
     )
+    user: Mapped[User] = relationship(lazy="joined")

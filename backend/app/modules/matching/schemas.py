@@ -13,6 +13,7 @@ class MatchCandidate(BaseModel):
     university: str
     year_of_study: int
     major: str
+    is_bot: bool
     study_format: StudyFormat
     shared_courses: list[str]
     shared_days: list[StudyDay]
