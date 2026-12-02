@@ -20,9 +20,11 @@ In universities like KBTU, students can have the same courses but may not know e
   delete posts, comment
 * Light and dark theme; tabs at the top on desktop and a bottom tab bar on phones
 * Pop-up notifications for new requests, accepted requests and messages
-* A community from day one: five KBTU students run by the server take part like everyone else.
-  They show up in matches, accept requests, answer in chats with scripted replies, accept or
-  decline sessions, run study groups, write forum posts and comment on new ones
+* Study partners from day one: every student gets five personal candidates whose courses, days
+  and format adapt to their profile, from a very close fit to a loose one. They accept requests,
+  answer in chats with scripted replies, accept or decline sessions, ask to join the student's
+  groups and comment on their forum posts. Five community students run the starting groups and
+  forum posts
 
 ## How it works
 
@@ -82,6 +84,27 @@ real has talked to. They have no password and no confirmed email: nobody can sig
 no email (reminders included) is ever sent to them. They answer within a few seconds through the
 regular services, and a new student gets an invitation from the best match about 10 seconds after
 finishing the profile. Set `BOTS_ENABLED=false` to turn them off.
+
+**Personal candidates.** Every real student also gets five candidates of their own
+(`users.bot_owner_id`, `users.bot_slot`), adapted whenever they save their profile
+(`bots/adaptation.py`, subscribed through `core/hooks.py`). The matching formula is untouched:
+for each candidate type the module picks how many courses and days to share and whether the
+format fits, so that the regular score lands in the type's range, and builds a profile with
+exactly that overlap. For a student with four courses on Monday, Wednesday and Friday online:
+
+| Type | Shares | Score |
+| --- | --- | --- |
+| 1 · high | all courses, all days, same format | 100 |
+| 2 · strong | 3 courses, 2 days, same format | 75 |
+| 3 · moderate | 2 courses, 2 days, other format | 50 |
+| 4 · alternative | 1 course, 1 day | 35 |
+| 5 · low | no course | not listed |
+
+Candidates are only visible to their student: matching lists real students and the viewer's own
+candidates, and a request to someone else's candidate gets 404, so two students never share one.
+Saving the profile again adapts the same five people; their requests, chats and sessions stay.
+One limit comes from the formula itself: with a single course, any shared course is already
+worth 60, so the loosest candidates can't score lower than that (they stay ordered best first).
 
 **Working alone.** Everything that does not need another person works for a single student, with
 or without the server-run students: the dashboard, the profile, personal study sessions (with reminders and calendar
@@ -213,7 +236,8 @@ group workflows) and send the same realtime events as real students. Replies are
 (`bots/replies.py`): greetings, agreeing on a course with a concrete day and time, politely
 declining a course they don't take, materials, schedule, help; a session on a day they are not
 free is declined with their available days. They answer only the last message of a student, once,
-and never each other, so conversations can't loop.
+and never each other, so conversations can't loop. The first invitation comes from the type-2
+candidate, so the best fit stays free for the student's own request.
 
 **Realtime:** each signed-in browser keeps one WebSocket open to `/api/ws`. The server pushes
 `request.*`, `message.created`, `session.updated`, `group.updated` and `forum.updated` events.
