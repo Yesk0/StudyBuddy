@@ -7,7 +7,6 @@ import {
   Divider,
   FormCard,
   InfoBox,
-  MOCKUP_FIELD_TEXT,
   SectionLabel,
   TextField,
 } from '@/shared/ui'
@@ -72,7 +71,6 @@ export function StudyDetailsStep({ draft, onChange, onNext, onBack }: StudyDetai
     >
       <SectionLabel>Your studies</SectionLabel>
       <TextField
-        {...MOCKUP_FIELD_TEXT}
         className={styles.field}
         title="Major or program"
         placeholder="e.g. Computer Science"
@@ -84,7 +82,6 @@ export function StudyDetailsStep({ draft, onChange, onNext, onBack }: StudyDetai
         }}
       />
       <TextField
-        {...MOCKUP_FIELD_TEXT}
         ref={courseInputRef}
         title="Add a course"
         placeholder="Search courses or enter a course name"

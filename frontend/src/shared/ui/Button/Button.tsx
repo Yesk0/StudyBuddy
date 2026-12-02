@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx } from '../../lib/cx'
@@ -44,7 +45,7 @@ export function ButtonLink({ to, variant = 'primary', size = 'md', className, ch
 export function BackButton({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
   return (
     <button type="button" className={styles.back} onClick={onClick}>
-      <span aria-hidden="true">←</span>
+      <ArrowLeft size={16} aria-hidden="true" />
       {label}
     </button>
   )
@@ -54,7 +55,7 @@ export function ForwardLink({ to, children }: { to: string; children: ReactNode 
   return (
     <Link to={to} className={styles.back}>
       {children}
-      <span aria-hidden="true">→</span>
+      <ArrowRight size={16} aria-hidden="true" />
     </Link>
   )
 }

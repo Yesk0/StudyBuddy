@@ -5,18 +5,26 @@
   padding: 0 6px;
   place-items: center;
   border-radius: 10px;
-  background: var(--color-primary);
+  background: #ef4444;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  color: var(--color-on-primary);
+  color: #fff;
 }
 
 .alert {
-  padding: 12px 16px;
-  border-radius: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
   font-size: 14px;
   line-height: 20px;
+}
+
+.alertIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .error {
@@ -25,8 +33,12 @@
 }
 
 .info {
-  background: var(--color-bg);
+  background: var(--color-primary-bg);
   color: var(--color-text-secondary);
+}
+
+.info .alertIcon {
+  color: var(--color-primary);
 }
 
 .success {
@@ -43,16 +55,28 @@
   text-align: center;
 }
 
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 20px;
+  background: var(--gradient-soft);
+  color: var(--color-primary);
+}
+
 .emptyTitle {
+  font-family: var(--font-display);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text);
 }
 
 .emptyText {
   max-width: 420px;
   font-size: 14px;
-  line-height: 20px;
+  line-height: 21px;
   color: var(--color-text-muted);
 }
 
@@ -63,10 +87,10 @@
 .spinner {
   width: 28px;
   height: 28px;
-  border: 3px solid var(--color-border);
+  border: 3px solid var(--color-primary-bg);
   border-top-color: var(--color-primary);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 0.7s linear infinite;
 }
 
 .loader {

@@ -3,7 +3,6 @@ import { YEAR_OPTIONS, type ProfileDraft } from '@/entities/profile'
 import {
   Divider,
   FormCard,
-  MOCKUP_FIELD_TEXT,
   SectionLabel,
   SelectField,
   TextField,
@@ -41,7 +40,6 @@ export function BasicInfoStep({ draft, onChange, onNext }: BasicInfoStepProps) {
       <SectionLabel>Basic information</SectionLabel>
       <div className={styles.row}>
         <TextField
-          {...MOCKUP_FIELD_TEXT}
           title="Full name"
           placeholder="Your name"
           autoComplete="name"
@@ -51,7 +49,6 @@ export function BasicInfoStep({ draft, onChange, onNext }: BasicInfoStepProps) {
         />
         {/* The account email is the verified identity, so it is shown but not editable. */}
         <TextField
-          {...MOCKUP_FIELD_TEXT}
           title="University email"
           type="email"
           placeholder="name@university.edu"
@@ -63,7 +60,6 @@ export function BasicInfoStep({ draft, onChange, onNext }: BasicInfoStepProps) {
       </div>
       <div className={`${styles.row} ${styles.rowWide}`}>
         <TextField
-          {...MOCKUP_FIELD_TEXT}
           title="University"
           placeholder="Search for your university"
           autoComplete="organization"
@@ -72,7 +68,6 @@ export function BasicInfoStep({ draft, onChange, onNext }: BasicInfoStepProps) {
           onChange={(value) => update('university', value)}
         />
         <SelectField
-          {...MOCKUP_FIELD_TEXT}
           title="Year of study"
           placeholder="Select year"
           options={YEAR_OPTIONS}
