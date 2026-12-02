@@ -3,13 +3,16 @@ import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import models  # noqa: F401 - registers all tables on Base.metadata
 from app.common.exceptions import AppError
 from app.core.config import settings
+from app.core.database import SessionFactory
 from app.modules.auth.router import router as auth_router
 from app.modules.bots.service import run_bot_loop
 from app.modules.chat.router import router as chat_router
@@ -72,5 +75,14 @@ for router in (
 
 
 @app.get(f"{settings.api_prefix}/health", tags=["health"])
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health() -> JSONResponse:
+    """Healthy only when the database answers, so the host restarts a broken instance."""
+    try:
+        async with SessionFactory() as session:
+            await session.execute(text("SELECT 1"))
+    except (SQLAlchemyError, OSError):
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"status": "unavailable", "database": "unreachable"},
+        )
+    return JSONResponse({"status": "ok", "database": "ok"})
