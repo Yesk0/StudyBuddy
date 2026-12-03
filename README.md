@@ -137,6 +137,78 @@ accepting the last group spot, crossing study requests) need PostgreSQL: point
 `TEST_DATABASE_URL` at an empty database, e.g.
 `TEST_DATABASE_URL=postgresql+asyncpg://studybuddy:studybuddy@localhost:5433/studybuddy_test pytest`.
 
+## Run on your own computer (public link)
+
+No hosting account needed: the project runs in Docker on your computer and a free SSH tunnel
+([serveo.net](https://serveo.net)) gives it a public `https://…serveousercontent.com` address.
+
+**What runs what.** The tunnel does not start anything: it only forwards internet traffic to
+`http://localhost:8080`. The application itself is `docker compose`:
+
+| Part | Started by | Where |
+| --- | --- | --- |
+| PostgreSQL database | docker compose | `localhost:5433` |
+| Backend (FastAPI) | docker compose | `localhost:8000` |
+| Frontend + `/api` proxy (nginx) | docker compose | `localhost:8080`, the tunnel points here |
+| Mail catcher (Mailpit) | docker compose | `localhost:8025`, only on this computer |
+| Public address | the tunnel (`ssh`) | `https://…serveousercontent.com` |
+
+**First time**
+
+1. Install Docker Desktop and start it. The OpenSSH client is built into Windows 10/11.
+2. Create a file named `.env` next to `docker-compose.yml` (git ignores it). A random secret key
+   is required because the site is public:
+
+   ```powershell
+   $key = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }) -as [byte[]])
+   "SECRET_KEY=$key" | Set-Content .env
+   ```
+
+3. Optional but needed if other people must receive their verification code by email (without it
+   codes only appear in Mailpit, http://localhost:8025). Add the mail account to `.env`; for Gmail
+   create an app password at https://myaccount.google.com/apppasswords (needs 2-step
+   verification):
+
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_STARTTLS=true
+   SMTP_USERNAME=you@gmail.com
+   SMTP_PASSWORD=<16-character app password>
+   SMTP_FROM=StudyBuddy <you@gmail.com>
+   ```
+
+**Every time**
+
+```powershell
+.\scripts\public-tunnel.ps1
+```
+
+The script starts `docker compose up -d` if StudyBuddy is not running, waits until it answers,
+opens the tunnel and prints `Public address: https://…`. Send that address to people. Close the
+tunnel with `.\scripts\public-tunnel.ps1 -Stop`; `docker compose down` stops the application.
+The first time, build the images with `docker compose up -d --build`.
+
+**A fixed address.** Without registration the address is random and changes whenever the tunnel
+restarts. To keep a name:
+
+1. Create a key for the tunnel: `ssh-keygen -t ed25519 -N '""' -f $env:USERPROFILE\.ssh\serveo_studybuddy`
+2. Run `.\scripts\public-tunnel.ps1`. It opens the tunnel with a random name and prints a
+   `https://console.serveo.net/ssh/keys?add=…` link: open it once and sign in with Google or GitHub
+   to attach the key to your account.
+3. Close the tunnel (`-Stop`) and run the script again: the address is now `https://studybuddy-kbtu.serveousercontent.com`.
+   Pick another name with `-Name my-name` if it is taken.
+
+**Good to know**
+
+- It works only while the computer is on, awake and online. If the address stops answering, run
+  the script again.
+- First-time visitors see a one-click warning page of the tunnel service.
+- The tunnel service can read the traffic: don't reuse real passwords on it. For a permanent site
+  use the [free hosting setup](#deployment-free-tier) below.
+- Cloudflare Tunnel is not used because it needs outbound port 7844, which some networks block;
+  `localhost.run` works but is throttled to a few KB/s on its free plan.
+
 ## Deployment (free tier)
 
 | Part | Service |
@@ -163,13 +235,8 @@ Push the repository to GitHub first; all three services deploy from it.
 5. Back in Render, set `CORS_ORIGINS` and `APP_URL` to the Vercel address
    (e.g. `https://studybuddy.vercel.app`) and save; the service restarts.
 
-**Alternative: your own computer.** Run `docker compose up -d --build` (set `SECRET_KEY` in a
-git-ignored `.env` next to `docker-compose.yml`) and `.\scripts\public-tunnel.ps1` to get a public
-`https://…serveousercontent.com` address; `-Stop` closes it. It works while the computer is on.
-Verification codes go to Mailpit on that computer (http://localhost:8025): set `SMTP_HOST` and
-friends in `.env` if other people must receive them. The tunnel service shows first-time visitors a
-warning page and can read the traffic, so don't reuse real passwords. Cloudflare Tunnel needs
-outbound port 7844, which some networks block.
+**Alternative: your own computer** with a public link: see
+[Run on your own computer](#run-on-your-own-computer-public-link).
 
 Things to know about the free plans:
 
