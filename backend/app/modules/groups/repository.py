@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.workflow import PENDING
-from app.modules.groups.models import GroupJoinRequest, GroupMember, StudyGroup
+from app.modules.groups.models import GroupInvite, GroupJoinRequest, GroupMember, StudyGroup
 
 
 async def get_group(
@@ -28,7 +28,9 @@ async def get_join_request(
     )
 
 
-async def add(session: AsyncSession, entity: StudyGroup | GroupMember | GroupJoinRequest) -> None:
+async def add(
+    session: AsyncSession, entity: StudyGroup | GroupMember | GroupJoinRequest | GroupInvite
+) -> None:
     session.add(entity)
     await session.flush()
 
@@ -110,5 +112,44 @@ async def pending_join_requests(session: AsyncSession, group_id: int) -> Sequenc
             select(GroupJoinRequest)
             .where(GroupJoinRequest.group_id == group_id, GroupJoinRequest.status == PENDING)
             .order_by(GroupJoinRequest.id)
+        )
+    ).all()
+
+
+async def get_invite(
+    session: AsyncSession, invite_id: int, *, for_update: bool = False
+) -> GroupInvite | None:
+    return await session.get(
+        GroupInvite, invite_id, with_for_update=for_update, populate_existing=for_update
+    )
+
+
+async def invites_for(session: AsyncSession, group_id: int, user_id: int) -> Sequence[GroupInvite]:
+    """Every invitation of this student to this group, oldest first."""
+    return (
+        await session.scalars(
+            select(GroupInvite)
+            .where(GroupInvite.group_id == group_id, GroupInvite.user_id == user_id)
+            .order_by(GroupInvite.id)
+        )
+    ).all()
+
+
+async def pending_invites_of_user(session: AsyncSession, user_id: int) -> Sequence[GroupInvite]:
+    return (
+        await session.scalars(
+            select(GroupInvite)
+            .where(GroupInvite.user_id == user_id, GroupInvite.status == PENDING)
+            .order_by(GroupInvite.id.desc())
+        )
+    ).all()
+
+
+async def pending_invites(session: AsyncSession, group_id: int) -> Sequence[GroupInvite]:
+    return (
+        await session.scalars(
+            select(GroupInvite)
+            .where(GroupInvite.group_id == group_id, GroupInvite.status == PENDING)
+            .order_by(GroupInvite.id)
         )
     ).all()

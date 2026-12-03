@@ -5,10 +5,11 @@ from app.core.realtime import manager
 from app.modules.chat.schemas import MessageRead
 from app.modules.chat.service import add_message, list_messages, publish_message
 from app.modules.groups import repository
-from app.modules.groups.models import GroupMember, StudyGroup
+from app.modules.groups.models import GroupInvite, GroupMember, StudyGroup
 from app.modules.groups.schemas import (
     GroupCreate,
     GroupDetail,
+    GroupInviteRead,
     GroupJoinRequestRead,
     GroupMemberRead,
     GroupRead,
@@ -107,15 +108,41 @@ async def _build_reads(
     return reads
 
 
+async def build_invite_reads(
+    session: AsyncSession, invites: list[GroupInvite]
+) -> list[GroupInviteRead]:
+    if not invites:
+        return []
+    groups = await groups_by_id(session, list({invite.group_id for invite in invites}))
+    members = await repository.member_ids_by_group(session, list(groups))
+    courses = await course_names(session, {group.course_id for group in groups.values()})
+    people = await get_summaries(
+        session, {i.user_id for i in invites} | {i.invited_by_id for i in invites}
+    )
+    return [
+        GroupInviteRead(
+            id=invite.id,
+            group_id=invite.group_id,
+            group_name=groups[invite.group_id].name,
+            course=courses.get(groups[invite.group_id].course_id, ""),
+            member_count=len(members[invite.group_id]),
+            max_members=groups[invite.group_id].max_members,
+            user=people[invite.user_id],
+            invited_by=people[invite.invited_by_id],
+            status=invite.status,
+            created_at=invite.created_at,
+        )
+        for invite in invites
+    ]
+
+
 async def get_detail(session: AsyncSession, user: User, group_id: int) -> GroupDetail:
     group = await get_group(session, group_id)
     [read] = await _build_reads(session, user, [group])
     memberships = await repository.list_members(session, group_id)
-    pending = (
-        await repository.pending_join_requests(session, group_id)
-        if group.owner_id == user.id
-        else []
-    )
+    is_owner = group.owner_id == user.id
+    pending = await repository.pending_join_requests(session, group_id) if is_owner else []
+    invites = await repository.pending_invites(session, group_id) if is_owner else []
     summaries = await get_summaries(
         session, {m.user_id for m in memberships} | {r.user_id for r in pending}
     )
@@ -141,6 +168,7 @@ async def get_detail(session: AsyncSession, user: User, group_id: int) -> GroupD
             )
             for r in pending
         ],
+        pending_invites=await build_invite_reads(session, list(invites)),
     )
 
 

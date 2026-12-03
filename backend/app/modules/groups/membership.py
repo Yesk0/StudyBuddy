@@ -36,6 +36,10 @@ async def request_to_join(
     if len(members) >= group.max_members:
         raise ConflictError("This group is full")
 
+    invited = {i.status for i in await repository.invites_for(session, group_id, user.id)}
+    if PENDING in invited:
+        raise ConflictError("The owner invited you: accept the invitation instead")
+
     previous = {r.status for r in await repository.join_requests_of(session, user.id, [group_id])}
     if PENDING in previous:
         raise ConflictError("You already asked to join this group")

@@ -32,6 +32,24 @@ class GroupMemberRead(ProfileSummary):
     joined_at: UtcDatetime
 
 
+class GroupInviteCreate(BaseModel):
+    user_id: int
+
+
+class GroupInviteRead(BaseModel):
+    id: int
+    group_id: int
+    group_name: str
+    course: str
+    member_count: int
+    max_members: int
+    # Who was invited, and who invited them.
+    user: ProfileSummary
+    invited_by: ProfileSummary
+    status: JoinRequestStatus
+    created_at: UtcDatetime
+
+
 class MyJoinRequest(BaseModel):
     id: int
     status: JoinRequestStatus
@@ -67,3 +85,5 @@ class GroupDetail(GroupRead):
     members: list[GroupMemberRead]
     # Only filled for the owner.
     pending_requests: list[GroupJoinRequestRead]
+    # Invitations sent and not answered yet; only filled for the owner.
+    pending_invites: list[GroupInviteRead]

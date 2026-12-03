@@ -5,10 +5,12 @@ from fastapi import APIRouter, Query, status
 from app.core.database import DbSession
 from app.modules.auth.dependencies import VerifiedUser
 from app.modules.chat.schemas import MessageCreate, MessageRead
-from app.modules.groups import membership, service
+from app.modules.groups import invites, membership, service
 from app.modules.groups.schemas import (
     GroupCreate,
     GroupDetail,
+    GroupInviteCreate,
+    GroupInviteRead,
     GroupRead,
     GroupScope,
     JoinRequestCreate,
@@ -42,6 +44,35 @@ async def join_group(
     group_id: int, data: JoinRequestCreate, user: VerifiedUser, session: DbSession
 ) -> GroupDetail:
     return await membership.request_to_join(session, user, group_id, data.message)
+
+
+@router.post(
+    "/groups/{group_id}/invites", response_model=GroupDetail, status_code=status.HTTP_201_CREATED
+)
+async def invite_student(
+    group_id: int, data: GroupInviteCreate, user: VerifiedUser, session: DbSession
+) -> GroupDetail:
+    return await invites.invite_student(session, user, group_id, data.user_id)
+
+
+@router.get("/group-invites", response_model=list[GroupInviteRead])
+async def list_my_invites(user: VerifiedUser, session: DbSession) -> list[GroupInviteRead]:
+    return await invites.list_my_invites(session, user)
+
+
+@router.post("/group-invites/{invite_id}/accept", response_model=GroupDetail)
+async def accept_invite(invite_id: int, user: VerifiedUser, session: DbSession) -> GroupDetail:
+    return await invites.respond_to_invite(session, user, invite_id, "accept")
+
+
+@router.post("/group-invites/{invite_id}/decline", response_model=GroupDetail)
+async def decline_invite(invite_id: int, user: VerifiedUser, session: DbSession) -> GroupDetail:
+    return await invites.respond_to_invite(session, user, invite_id, "decline")
+
+
+@router.post("/group-invites/{invite_id}/cancel", response_model=GroupDetail)
+async def cancel_invite(invite_id: int, user: VerifiedUser, session: DbSession) -> GroupDetail:
+    return await invites.respond_to_invite(session, user, invite_id, "cancel")
 
 
 @router.post("/groups/{group_id}/leave", status_code=status.HTTP_204_NO_CONTENT)
