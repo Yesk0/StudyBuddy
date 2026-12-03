@@ -25,8 +25,9 @@ from app.modules.chat import service as chat
 from app.modules.chat.models import Connection
 from app.modules.forum import service as forum
 from app.modules.forum.schemas import PostCreate
-from app.modules.groups import membership
+from app.modules.groups import invites, membership
 from app.modules.groups import service as groups
+from app.modules.groups.models import GroupInvite
 from app.modules.groups.schemas import GroupCreate
 from app.modules.profiles import service as profiles
 from app.modules.profiles.schemas import WEEK_ORDER, ProfileUpdate, StudyDay
@@ -400,6 +401,20 @@ async def _ask_to_join(session: AsyncSession, bots: Bots, group_id: int) -> None
         )
 
 
+async def _answer_invite(session: AsyncSession, bots: Bots, invite: GroupInvite) -> None:
+    """Accepts an invitation to a group with a free place, declines it otherwise."""
+    bot = bots[invite.user_id]
+    group = await groups.get_group(session, invite.group_id)
+    if len(await groups.member_ids(session, group.id)) >= group.max_members:
+        await invites.respond_to_invite(session, bot.user, invite.id, "decline")
+        return
+    await invites.respond_to_invite(session, bot.user, invite.id, "accept")
+    course = (await profiles.course_names(session, [group.course_id])).get(group.course_id)
+    await groups.send_group_message(
+        session, bot.user, group.id, replies.joined_group(bot.persona, course)
+    )
+
+
 async def _greet_group(session: AsyncSession, bots: Bots, group_id: int, bot_id: int) -> None:
     group = await groups.get_group(session, group_id)
     course = (await profiles.course_names(session, [group.course_id])).get(group.course_id)
@@ -436,6 +451,8 @@ async def act(session: AsyncSession, now: datetime | None = None) -> int:
         jobs.append(_comment_post(session, bots, post.id, post.author_id, post.course_id))
     for profile in await repository.students_without_bot_contact(session, bots, now - INVITE_DELAY):
         jobs.append(_invite(session, bots, profile.user_id))
+    for invite in await repository.pending_invites_to(session, bots, before):
+        jobs.append(_answer_invite(session, bots, invite))
     for group in await repository.groups_awaiting_candidate(session, now - INVITE_DELAY):
         jobs.append(_ask_to_join(session, bots, group.id))
     for group_id, bot_id in await repository.silent_candidate_members(session):

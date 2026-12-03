@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.common.workflow import PENDING
 from app.modules.chat.models import Connection, Message
 from app.modules.forum.models import ForumComment, ForumPost
-from app.modules.groups.models import GroupJoinRequest, GroupMember, StudyGroup
+from app.modules.groups.models import GroupInvite, GroupJoinRequest, GroupMember, StudyGroup
 from app.modules.profiles.models import Profile
 from app.modules.study_requests.models import StudyRequest
 from app.modules.study_sessions.models import StudySession
@@ -336,3 +336,18 @@ async def silent_candidate_members(session: AsyncSession) -> Sequence[tuple[int,
         .where(User.bot_owner_id == StudyGroup.owner_id, ~wrote)
     )
     return [(group_id, user_id) for group_id, user_id in rows]
+
+
+async def pending_invites_to(
+    session: AsyncSession, bot_ids: Collection[int], before: datetime
+) -> Sequence[GroupInvite]:
+    """Group invitations addressed to a bot that waited long enough."""
+    return (
+        await session.scalars(
+            select(GroupInvite).where(
+                GroupInvite.user_id.in_(bot_ids),
+                GroupInvite.status == PENDING,
+                GroupInvite.created_at <= before,
+            )
+        )
+    ).all()
