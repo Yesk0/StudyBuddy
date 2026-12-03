@@ -15,7 +15,8 @@ In universities like KBTU, students can have the same courses but may not know e
 * Real-time chat with matched students, with full message history
 * Study sessions: personal ones for yourself, or planned in a chat or a group; edit, cancel or delete
   them, get an email reminder 24 hours before and export them to a calendar (.ics)
-* Study groups of 3–4 students per course: join requests, group chat and group sessions
+* Study groups of 3–4 students per course: join requests, invitations from the group owner (with a
+  list of suggested classmates and a shareable link), group chat and group sessions
 * Forum for posts like "Looking for someone to prepare for the Database midterm": write, edit and
   delete posts, comment
 * Light and dark theme; tabs at the top on desktop and a bottom tab bar on phones
@@ -299,6 +300,14 @@ Only students who share at least one course are suggested.
 
 **Group matching:** the Groups page lists groups for your courses that still have free spots,
 with the days on which you and every member can study; groups with more common days come first.
+
+**Group invitations:** the owner of a group opens *Invite*, picks a classmate who takes the group's
+course (the list comes from the regular matching) or copies the group link. The student sees the
+invitation on the Groups page and in a notification, and accepts or declines; the owner can
+withdraw it. Rules mirror join requests: one open invitation per student, a declined one can't
+be repeated, a student who already asked to join is answered through the request, the group size
+(3–4) and ten groups per student are enforced when answering, under a row lock. The student's
+personal candidates accept on their own and say hello in the group chat.
 
 **Email:** a 6-digit code (valid 15 minutes, 5 attempts, a new one at most once a minute)
 confirms the university email; the app is locked until then. A background task checks every minute
