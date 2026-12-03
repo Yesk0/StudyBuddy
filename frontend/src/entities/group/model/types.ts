@@ -31,10 +31,27 @@ export type GroupJoinRequest = {
   created_at: string
 }
 
+/** The owner asks a student to join the group. */
+export type GroupInvite = {
+  id: number
+  group_id: number
+  group_name: string
+  course: string
+  member_count: number
+  max_members: number
+  /** The invited student. */
+  user: ProfileSummary
+  invited_by: ProfileSummary
+  status: JoinRequestStatus
+  created_at: string
+}
+
 export type GroupDetail = Group & {
   members: GroupMember[]
   /** Only filled for the owner. */
   pending_requests: GroupJoinRequest[]
+  /** Invitations sent and not answered yet; only filled for the owner. */
+  pending_invites: GroupInvite[]
 }
 
 export type GroupDto = {

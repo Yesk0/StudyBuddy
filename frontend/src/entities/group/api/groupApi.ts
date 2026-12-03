@@ -1,5 +1,5 @@
 import { postJson, request } from '@/shared/api'
-import type { Group, GroupDetail, GroupDto, GroupScope } from '../model/types'
+import type { Group, GroupDetail, GroupDto, GroupInvite, GroupScope } from '../model/types'
 
 export function listGroups(scope: GroupScope, course: string | null): Promise<Group[]> {
   const params = new URLSearchParams({ scope })
@@ -25,6 +25,19 @@ export function leaveGroup(groupId: number): Promise<void> {
 
 export function removeMember(groupId: number, userId: number): Promise<GroupDetail> {
   return request<GroupDetail>(`/groups/${groupId}/members/${userId}`, { method: 'DELETE' })
+}
+
+export function inviteToGroup(groupId: number, userId: number): Promise<GroupDetail> {
+  return postJson<GroupDetail>(`/groups/${groupId}/invites`, { user_id: userId })
+}
+
+/** Invitations waiting for the signed-in student's answer. */
+export function listGroupInvites(): Promise<GroupInvite[]> {
+  return request<GroupInvite[]>('/group-invites')
+}
+
+export function respondToInvite(inviteId: number, action: JoinAction): Promise<GroupDetail> {
+  return postJson<GroupDetail>(`/group-invites/${inviteId}/${action}`)
 }
 
 export type JoinAction = 'accept' | 'decline' | 'cancel'

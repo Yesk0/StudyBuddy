@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { connectionKeys, type Connection, type Message } from '@/entities/connection'
+import type { GroupInvite } from '@/entities/group'
 import type { StudyRequest } from '@/entities/study-request'
 import { ROUTES } from '@/shared/config'
 import type { RealtimeEvent } from '@/shared/api'
@@ -35,6 +36,15 @@ export function showRealtimeToast(event: RealtimeEvent, { viewerId, queryClient,
         action: request.connection_id
           ? { label: 'Open chat', onClick: () => navigate(ROUTES.chat(request.connection_id!)) }
           : undefined,
+      })
+      return
+    }
+    case 'group.invite': {
+      const invite = event.payload as GroupInvite
+      if (invite.user.user_id !== viewerId) return
+      toast(`${invite.invited_by.full_name} invited you to ${invite.group_name}`, {
+        description: invite.course,
+        action: { label: 'View', onClick: () => navigate(ROUTES.groups) },
       })
       return
     }

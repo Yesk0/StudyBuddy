@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useMyProfile } from '@/entities/profile'
 import { CreateGroupForm } from '@/features/create-group'
+import { ReceivedInvites } from '@/features/group-invites'
 import { ROUTES } from '@/shared/config'
 import { Button, Page } from '@/shared/ui'
 import { DiscoverGroups, MyGroups } from '@/widgets/group-list'
@@ -34,6 +35,7 @@ export function GroupsPage() {
           onCancel={() => setParams({})}
         />
       )}
+      <ReceivedInvites />
       <MyGroups />
       <DiscoverGroups myCourses={myCourses} />
     </Page>

@@ -5,12 +5,14 @@ import { yearLabel } from '@/entities/profile'
 import { SessionCard } from '@/entities/study-session'
 import { useViewer } from '@/entities/viewer'
 import { AddToCalendarButton } from '@/features/export-session-ics'
+import { InvitePanel } from '@/features/group-invites'
 import { JoinGroupPanel } from '@/features/join-group'
 import { JoinRequestActions, LeaveGroupButton, RemoveMemberButton } from '@/features/manage-group'
 import { SessionForm } from '@/features/plan-session'
 import { SessionActions } from '@/features/respond-to-session'
 import { MessageComposer } from '@/features/send-message'
 import { errorMessage } from '@/shared/api'
+import { UserPlus } from 'lucide-react'
 import { Alert, Avatar, Button, EmptyState, PageLoader, Panel, SectionLabel, Tag } from '@/shared/ui'
 import styles from './GroupView.module.css'
 
@@ -77,6 +79,7 @@ function GroupChat({ group, viewerId }: { group: GroupDetail; viewerId: number }
 export function GroupView({ groupId }: { groupId: number }) {
   const { data: viewer } = useViewer()
   const { data: group, isPending, isError, error } = useGroup(groupId)
+  const [inviting, setInviting] = useState(false)
   const viewerId = viewer?.id ?? -1
 
   if (isPending) return <PageLoader />
@@ -89,12 +92,27 @@ export function GroupView({ groupId }: { groupId: number }) {
           group={group}
           footer={
             group.is_member ? (
-              <LeaveGroupButton groupId={group.id} lastMember={group.member_count === 1} />
+              <>
+                {group.is_owner && (
+                  <Button
+                    size="md"
+                    variant={inviting ? 'secondary' : 'primary'}
+                    aria-expanded={inviting}
+                    onClick={() => setInviting((open) => !open)}
+                  >
+                    <UserPlus size={16} aria-hidden="true" />
+                    {inviting ? 'Close' : 'Invite'}
+                  </Button>
+                )}
+                <LeaveGroupButton groupId={group.id} lastMember={group.member_count === 1} />
+              </>
             ) : (
               <JoinGroupPanel group={group} />
             )
           }
         />
+
+        {group.is_owner && inviting && <InvitePanel group={group} />}
 
         <Panel>
           <SectionLabel>

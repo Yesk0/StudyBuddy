@@ -55,6 +55,7 @@ export function useRealtimeEvents(token: string | null, viewerId: number | null)
           }
           break
         }
+        case 'group.invite':
         case 'group.updated':
           invalidate(groupKeys.all, sessionKeys.all)
           break
