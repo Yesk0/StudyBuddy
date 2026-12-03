@@ -163,6 +163,14 @@ Push the repository to GitHub first; all three services deploy from it.
 5. Back in Render, set `CORS_ORIGINS` and `APP_URL` to the Vercel address
    (e.g. `https://studybuddy.vercel.app`) and save; the service restarts.
 
+**Alternative: your own computer.** Run `docker compose up -d --build` (set `SECRET_KEY` in a
+git-ignored `.env` next to `docker-compose.yml`) and `.\scripts\public-tunnel.ps1` to get a public
+`https://…serveousercontent.com` address; `-Stop` closes it. It works while the computer is on.
+Verification codes go to Mailpit on that computer (http://localhost:8025): set `SMTP_HOST` and
+friends in `.env` if other people must receive them. The tunnel service shows first-time visitors a
+warning page and can read the traffic, so don't reuse real passwords. Cloudflare Tunnel needs
+outbound port 7844, which some networks block.
+
 Things to know about the free plans:
 
 - The Render service sleeps after 15 minutes without traffic; the first request then takes about a
