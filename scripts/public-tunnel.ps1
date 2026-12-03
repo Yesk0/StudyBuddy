@@ -3,14 +3,14 @@
   the internet through a free SSH tunnel (serveo.net). Prints the public address.
 
     .\scripts\public-tunnel.ps1                    start everything, print the address
-    .\scripts\public-tunnel.ps1 -Name my-name      ask for https://my-name.serveousercontent.com
+    .\scripts\public-tunnel.ps1 -Name my-name      use the name you created in https://console.serveo.net
     .\scripts\public-tunnel.ps1 -Stop              close the tunnel (docker keeps running)
 
   The tunnel itself only forwards traffic to http://localhost:8080; the database, backend and
   frontend are the docker compose containers. See README, "Run on your own computer".
 #>
 param(
-    [string]$Name = 'studybuddy-kbtu',
+    [string]$Name = 'studybuddy',
     [switch]$Stop
 )
 
@@ -57,9 +57,10 @@ if (-not (Get-Running)) {
     $arguments = @('-T', '-o', 'ServerAliveInterval=30', '-o', 'ExitOnForwardFailure=yes',
         '-o', 'StrictHostKeyChecking=accept-new')
     if (Test-Path $key) {
+        $host_ = if ($Name -match '\.') { $Name } else { "$Name.serveousercontent.com" }
         # A registered key lets serveo give the address a fixed name; without registration
         # serveo still opens the tunnel, just with a random name.
-        $arguments += @('-i', $key, '-o', 'IdentitiesOnly=yes', '-R', "${Name}:80:localhost:8080")
+        $arguments += @('-i', $key, '-o', 'IdentitiesOnly=yes', '-R', "${host_}:80:localhost:8080")
     } else {
         $arguments += @('-R', '80:localhost:8080')
     }
@@ -73,7 +74,7 @@ for ($i = 0; $i -lt 30; $i++) {
     $text = ((Get-Content $out -ErrorAction SilentlyContinue) + (Get-Content $err -ErrorAction SilentlyContinue)) -join "`n"
     if ($text -match $address) {
         Write-Host "Public address: $($Matches[1])"
-        if ($text -match '(https://console\.serveo\.net/\S+)') {
+        if ($text -match 'register your SSH public key' -and $text -match '(https://console\.serveo\.net/ssh/keys\S+)') {
             Write-Host 'The name is not reserved yet. Open this link once and sign in with Google or GitHub:'
             Write-Host $Matches[1]
             Write-Host 'Then run the script again (-Stop first).'

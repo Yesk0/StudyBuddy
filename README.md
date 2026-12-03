@@ -196,8 +196,8 @@ restarts. To keep a name:
 2. Run `.\scripts\public-tunnel.ps1`. It opens the tunnel with a random name and prints a
    `https://console.serveo.net/ssh/keys?add=…` link: open it once and sign in with Google or GitHub
    to attach the key to your account.
-3. Close the tunnel (`-Stop`) and run the script again: the address is now `https://studybuddy-kbtu.serveousercontent.com`.
-   Pick another name with `-Name my-name` if it is taken.
+3. Close the tunnel (`-Stop`) and run the script again: the address is now `https://studybuddy.serveousercontent.com` (the default name; create it
+   first at https://console.serveo.net, or pass another one with `-Name my-name`).
 
 **Good to know**
 
