@@ -29,7 +29,7 @@ import {
 } from '@/entities/study-session'
 import { InviteButton } from '@/features/invite-classmates'
 import { ROUTES } from '@/shared/config'
-import { cx, formatShortTimestamp } from '@/shared/lib'
+import { cx, formatMonth, formatShortTimestamp } from '@/shared/lib'
 import {
   Avatar,
   ButtonLink,
@@ -50,6 +50,30 @@ function MoreLink({ to, children }: { to: string; children: ReactNode }) {
       {children}
       <ArrowRight size={14} aria-hidden="true" />
     </Link>
+  )
+}
+
+type RowProps = {
+  to: string
+  leading: ReactNode
+  title: ReactNode
+  meta: ReactNode
+  trailing?: ReactNode
+}
+
+/** One line of a dashboard list: an icon or avatar, a title with a meta line, and an optional end. */
+function Row({ to, leading, title, meta, trailing }: RowProps) {
+  return (
+    <li>
+      <Link to={to} className={styles.row}>
+        {leading}
+        <span className={styles.rowMain}>
+          <span className={styles.rowTitle}>{title}</span>
+          <span className={styles.rowMeta}>{meta}</span>
+        </span>
+        {trailing}
+      </Link>
+    </li>
   )
 }
 
@@ -101,21 +125,18 @@ function SessionRow({ session }: { session: StudySessionListItem }) {
   const start = new Date(session.starts_at)
   const companion = sessionCompanion(session)
   return (
-    <li>
-      <Link to={ROUTES.sessions} className={styles.row}>
+    <Row
+      to={ROUTES.sessions}
+      leading={
         <span className={styles.date} aria-hidden="true">
-          <span>{start.toLocaleDateString('en-GB', { month: 'short' })}</span>
+          <span>{formatMonth(start)}</span>
           <strong>{start.getDate()}</strong>
         </span>
-        <span className={styles.rowMain}>
-          <span className={styles.rowTitle}>{session.title}</span>
-          <span className={styles.rowMeta}>
-            {formatSessionTime(session)} · {companion ? `with ${companion}` : 'Personal'}
-          </span>
-        </span>
-        {session.status === 'proposed' && <Tag tone="warning">Waiting</Tag>}
-      </Link>
-    </li>
+      }
+      title={session.title}
+      meta={`${formatSessionTime(session)} · ${companion ? `with ${companion}` : 'Personal'}`}
+      trailing={session.status === 'proposed' && <Tag tone="warning">Waiting</Tag>}
+    />
   )
 }
 
@@ -182,20 +203,18 @@ function SuggestedPartners() {
       {fresh.length > 0 && (
         <ul className={styles.rows}>
           {fresh.slice(0, LIST_SIZE).map((match) => (
-            <li key={match.user_id}>
-              <Link to={ROUTES.matches} className={styles.row}>
-                <Avatar name={match.full_name} size={34} />
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>
-                    {match.full_name}
-                  </span>
-                  <span className={styles.rowMeta}>{match.shared_courses.join(', ')}</span>
-                </span>
+            <Row
+              key={match.user_id}
+              to={ROUTES.matches}
+              leading={<Avatar name={match.full_name} size={34} />}
+              title={match.full_name}
+              meta={match.shared_courses.join(', ')}
+              trailing={
                 <span className={cx(styles.score, match.score >= 80 && styles.scoreStrong)}>
                   {match.score}%
                 </span>
-              </Link>
-            </li>
+              }
+            />
           ))}
         </ul>
       )}
@@ -260,15 +279,13 @@ function Requests() {
       {pending.length > 0 && (
         <ul className={styles.rows}>
           {pending.slice(0, LIST_SIZE).map((request) => (
-            <li key={request.id}>
-              <Link to={ROUTES.requests} className={styles.row}>
-                <Avatar name={request.sender.full_name} size={30} />
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>{request.sender.full_name}</span>
-                  <span className={styles.rowMeta}>{request.course ?? 'Study request'}</span>
-                </span>
-              </Link>
-            </li>
+            <Row
+              key={request.id}
+              to={ROUTES.requests}
+              leading={<Avatar name={request.sender.full_name} size={30} />}
+              title={request.sender.full_name}
+              meta={request.course ?? 'Study request'}
+            />
           ))}
         </ul>
       )}
@@ -291,19 +308,17 @@ function MyGroups() {
       {groups && groups.length > 0 && (
         <ul className={styles.rows}>
           {groups.slice(0, LIST_SIZE).map((group) => (
-            <li key={group.id}>
-              <Link to={ROUTES.group(group.id)} className={styles.row}>
+            <Row
+              key={group.id}
+              to={ROUTES.group(group.id)}
+              leading={
                 <span className={styles.groupIcon} aria-hidden="true">
                   <Users size={15} />
                 </span>
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>{group.name}</span>
-                  <span className={styles.rowMeta}>
-                    {group.course} · {group.member_count}/{group.max_members} members
-                  </span>
-                </span>
-              </Link>
-            </li>
+              }
+              title={group.name}
+              meta={`${group.course} · ${group.member_count}/${group.max_members} members`}
+            />
           ))}
         </ul>
       )}
@@ -325,25 +340,18 @@ function RecentChats() {
       {connections && connections.length > 0 && (
         <ul className={styles.rows}>
           {connections.slice(0, LIST_SIZE).map((connection) => (
-            <li key={connection.id}>
-              <Link to={ROUTES.chat(connection.id)} className={styles.row}>
-                <Avatar
-                  name={connection.partner.full_name}
-                  size={30}
-                />
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>{connection.partner.full_name}</span>
-                  <span className={styles.rowMeta}>
-                    {connection.last_message?.body || 'No messages yet'}
-                  </span>
-                </span>
+            <Row
+              key={connection.id}
+              to={ROUTES.chat(connection.id)}
+              leading={<Avatar name={connection.partner.full_name} size={30} />}
+              title={connection.partner.full_name}
+              meta={connection.last_message?.body || 'No messages yet'}
+              trailing={
                 <span className={styles.time}>
-                  {formatShortTimestamp(
-                    connection.last_message?.created_at ?? connection.created_at,
-                  )}
+                  {formatShortTimestamp(connection.last_message?.created_at ?? connection.created_at)}
                 </span>
-              </Link>
-            </li>
+              }
+            />
           ))}
         </ul>
       )}

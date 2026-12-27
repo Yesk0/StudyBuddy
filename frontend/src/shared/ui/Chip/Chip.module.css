@@ -3,6 +3,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   height: 36px;
   padding: 0 14px;
   border: 1px solid var(--color-border-strong);
@@ -17,6 +18,18 @@
     background-color var(--motion),
     border-color var(--motion),
     color var(--motion);
+}
+
+/* Text inside a chip or a tag: cut with an ellipsis when the pill reaches the width of its row. */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip > svg,
+.tag > svg {
+  flex-shrink: 0;
 }
 
 .chip:hover {
@@ -52,16 +65,21 @@
   color: var(--color-on-ink);
 }
 
+/* min-width and max-width let a row of pills shrink inside a flex toolbar instead of overflowing. */
 .group {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Status and meta tag. */
@@ -69,6 +87,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
   height: 25px;
   padding: 0 10px;
   border-radius: 8px;

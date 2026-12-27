@@ -1,4 +1,3 @@
-import { motion } from 'motion/react'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 import styles from './Panel.module.css'
@@ -13,12 +12,7 @@ type PageProps = {
 
 export function Page({ title, subtitle, actions, className, children }: PageProps) {
   return (
-    <motion.section
-      className={cx(styles.page, className)}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
-    >
+    <section className={cx(styles.page, className)}>
       <header className={styles.pageHeader}>
         <div className={styles.heading}>
           <h1 className={styles.title}>{title}</h1>
@@ -27,7 +21,7 @@ export function Page({ title, subtitle, actions, className, children }: PageProp
         {actions && <div className={styles.actions}>{actions}</div>}
       </header>
       {children}
-    </motion.section>
+    </section>
   )
 }
 

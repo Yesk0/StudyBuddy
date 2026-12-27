@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { addMinutes, formatFromNow, toDateTimeLocalValue } from './date'
+import {
+  addMinutes,
+  formatDate,
+  formatFromNow,
+  formatLongDate,
+  formatMonth,
+  formatTime,
+  formatWeekday,
+  toDateTimeLocalValue,
+} from './date'
 
 const NOW = Date.parse('2026-11-24T12:00:00Z')
 
@@ -17,5 +26,15 @@ describe('date helpers', () => {
 
   it('formats a value for datetime-local inputs in local time', () => {
     expect(toDateTimeLocalValue(new Date(2026, 0, 5, 9, 7))).toBe('2026-01-05T09:07')
+  })
+
+  it('formats dates and times in British English', () => {
+    const value = new Date(2026, 11, 28, 18, 5)
+    expect(formatTime(value)).toBe('18:05')
+    expect(formatDate(value)).toBe('Mon 28 Dec')
+    expect(formatLongDate(value)).toBe('Monday 28 December')
+    expect(formatWeekday(value)).toBe('Mon')
+    expect(formatWeekday(value, 'long')).toBe('Monday')
+    expect(formatMonth(value)).toBe('Dec')
   })
 })

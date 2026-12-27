@@ -12,8 +12,9 @@
 }
 
 .identity {
-  flex: 1;
-  min-width: 200px;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .name {
@@ -31,7 +32,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: 200px 1fr;
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: 16px 24px;
   padding-top: 20px;
 }
@@ -45,13 +46,15 @@
 }
 
 .value {
+  min-width: 0;
   font-size: 14px;
   color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {
   .facts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
 

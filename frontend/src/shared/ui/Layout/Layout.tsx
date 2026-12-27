@@ -1,9 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react'
+import { cx } from '../../lib/cx'
 import styles from './Layout.module.css'
-
-function cx(...classNames: (string | undefined | false)[]) {
-  return classNames.filter(Boolean).join(' ')
-}
 
 export function SectionLabel({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return <h2 className={cx(styles.sectionLabel, className)} {...props} />

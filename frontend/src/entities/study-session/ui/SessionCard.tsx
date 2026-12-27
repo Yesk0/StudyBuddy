@@ -1,6 +1,6 @@
 import { CalendarDays } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cx, formatFromNow, formatTime, useNow } from '@/shared/lib'
+import { cx, formatFromNow, formatLongDate, formatTime, formatWeekday, useNow } from '@/shared/lib'
 import { Tag, type TagTone } from '@/shared/ui'
 import {
   formatSessionTime,
@@ -94,7 +94,7 @@ export function SessionCard({
     <article className={cx(styles.row, highlight && styles.highlight, className)}>
       <div className={cx(styles.tile, tile)} aria-hidden="true">
         <span className={styles.weekday}>
-          {start.toLocaleDateString('en-GB', { weekday: 'short' })}
+          {formatWeekday(start)}
         </span>
         <span className={styles.dayNumber}>{start.getDate()}</span>
       </div>
@@ -106,7 +106,7 @@ export function SessionCard({
         </div>
         <p className={styles.meta}>
           <span className={styles.srOnly}>
-            {start.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {formatLongDate(start)}
             ,{' '}
           </span>
           {timeRange} · {placeOf(session)}

@@ -1,6 +1,7 @@
 import { Compass, Plus } from 'lucide-react'
 import { useMyProfile } from '@/entities/profile'
 import { ROUTES } from '@/shared/config'
+import { formatLongDate } from '@/shared/lib'
 import { ButtonLink, Page } from '@/shared/ui'
 import { Dashboard } from '@/widgets/dashboard'
 
@@ -19,7 +20,7 @@ export function DashboardPage() {
   return (
     <Page
       title={firstName ? `${greeting(now.getHours())}, ${firstName}` : greeting(now.getHours())}
-      subtitle={now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+      subtitle={formatLongDate(now)}
       actions={
         <>
           <ButtonLink to={`${ROUTES.sessions}?plan=1`} variant="secondary">

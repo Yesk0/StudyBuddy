@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { cx, formatTime } from '@/shared/lib'
 import type { Message } from '../model/types'
 import styles from './MessageBubble.module.css'
@@ -9,7 +10,8 @@ type MessageBubbleProps = {
   sender?: string
 }
 
-export function MessageBubble({ message, mine, sender }: MessageBubbleProps) {
+// Memoized: a new message re-renders only its own bubble, not the whole history.
+export const MessageBubble = memo(function MessageBubble({ message, mine, sender }: MessageBubbleProps) {
   return (
     <div className={cx(styles.row, mine && styles.mine)}>
       {sender && <span className={styles.sender}>{sender}</span>}
@@ -19,4 +21,4 @@ export function MessageBubble({ message, mine, sender }: MessageBubbleProps) {
       </time>
     </div>
   )
-}
+})

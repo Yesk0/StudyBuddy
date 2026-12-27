@@ -270,8 +270,12 @@ The UI follows the StudyBuddy Figma design system and uses CSS Modules with its 
 `app/styles/index.css`: ink on warm paper with one electric lime accent (match scores, counters and
 the primary action in dark mode), Space Grotesk for headings and Inter for text, radii of 10 / 12 /
 16 / 22 px and a lime focus ring. Dark mode is designed separately: lime becomes the primary colour.
-Icons come from [lucide-react](https://lucide.dev), small transitions from
-[Motion](https://motion.dev) and notifications from [Sonner](https://sonner.emilkowal.ski).
+Icons come from [lucide-react](https://lucide.dev), notifications from
+[Sonner](https://sonner.emilkowal.ski); small transitions are plain CSS animations.
+
+Every page is loaded in its own chunk the first time its route opens (`app/routing/router.tsx`),
+and React, React Router and the other libraries are split into separate chunks
+(`vite.config.ts`) that stay cached in the browser across deploys.
 
 Server data is cached with TanStack Query; WebSocket events invalidate or update that cache.
 

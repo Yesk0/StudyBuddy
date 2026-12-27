@@ -4,16 +4,38 @@ const DAY = 24 * HOUR
 
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 
+// Building an Intl formatter is far slower than using one, and these run for every message and
+// list item: each format is created once and reused.
+const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', options)
+const TIME_FORMAT = formatter({ hour: '2-digit', minute: '2-digit' })
+const DATE_FORMAT = formatter({ weekday: 'short', day: 'numeric', month: 'short' })
+const LONG_DATE_FORMAT = formatter({ weekday: 'long', day: 'numeric', month: 'long' })
+const WEEKDAY_FORMAT = { short: formatter({ weekday: 'short' }), long: formatter({ weekday: 'long' }) }
+const MONTH_FORMAT = formatter({ month: 'short' })
+
+/** "18:30" */
 export function formatTime(value: string | Date): string {
-  return new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return TIME_FORMAT.format(new Date(value))
 }
 
+/** "Mon 28 Dec" */
 export function formatDate(value: string | Date): string {
-  return new Date(value).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })
+  return DATE_FORMAT.format(new Date(value))
+}
+
+/** "Monday 28 December" */
+export function formatLongDate(value: string | Date): string {
+  return LONG_DATE_FORMAT.format(new Date(value))
+}
+
+/** "Mon" or "Monday" */
+export function formatWeekday(value: string | Date, style: 'short' | 'long' = 'short'): string {
+  return WEEKDAY_FORMAT[style].format(new Date(value))
+}
+
+/** "Dec" */
+export function formatMonth(value: string | Date): string {
+  return MONTH_FORMAT.format(new Date(value))
 }
 
 export function formatDateTime(value: string | Date): string {

@@ -135,6 +135,8 @@ body {
   background: var(--color-bg);
   font-size: 14px;
   line-height: 1.5;
+  /* A long word or link breaks instead of running out of its card. */
+  overflow-wrap: break-word;
 }
 
 h1,

@@ -22,7 +22,9 @@
 }
 
 .author {
+  min-width: 0;
   margin-left: 4px;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
@@ -34,6 +36,9 @@
 }
 
 .course {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
 }
 

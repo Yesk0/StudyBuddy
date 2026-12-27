@@ -16,7 +16,7 @@ import { DeleteSessionButton, SessionForm } from '@/features/plan-session'
 import { SessionActions } from '@/features/respond-to-session'
 import { errorMessage } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { cx, isSameDay, useNow } from '@/shared/lib'
+import { cx, formatLongDate, formatWeekday, isSameDay, useNow } from '@/shared/lib'
 import { Alert, Button, ButtonLink, EmptyState, Panel, Skeleton } from '@/shared/ui'
 import styles from './SessionList.module.css'
 
@@ -126,11 +126,11 @@ function WeekStrip({ sessions, viewerId, selected, onSelect }: WeekStripProps) {
             type="button"
             className={cx(styles.day, isToday && styles.today, isSelected && styles.daySelected)}
             aria-pressed={isSelected}
-            aria-label={`${day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}: ${onDay.length} ${onDay.length === 1 ? 'session' : 'sessions'}`}
+            aria-label={`${formatLongDate(day)}: ${onDay.length} ${onDay.length === 1 ? 'session' : 'sessions'}`}
             onClick={() => onSelect(isSelected ? null : day)}
           >
             <span className={styles.dayName}>
-              {day.toLocaleDateString('en-GB', { weekday: 'short' })}
+              {formatWeekday(day)}
             </span>
             <span className={styles.dayNumber}>{day.getDate()}</span>
             <span
@@ -212,7 +212,7 @@ export function SessionList({ scope, planning, onPlan, onPlanningDone }: Session
         <EmptyState
           compact
           icon={CalendarDays}
-          title={`Nothing on ${day.toLocaleDateString('en-GB', { weekday: 'long' })}`}
+          title={`Nothing on ${formatWeekday(day, 'long')}`}
           text={scope === 'upcoming' ? 'This day is free.' : 'No past sessions on this day.'}
           action={
             <Button size="sm" variant="secondary" onClick={() => setDay(null)}>

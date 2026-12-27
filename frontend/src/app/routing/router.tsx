@@ -1,65 +1,99 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
-import { LoginPage, RegisterPage } from '@/pages/auth'
-import { ChatsPage } from '@/pages/chats'
-import { DashboardPage } from '@/pages/dashboard'
-import { ForumPage, ForumPostPage } from '@/pages/forum'
-import { GroupPage, GroupsPage } from '@/pages/groups'
-import { MatchesPage } from '@/pages/matches'
-import { ProfilePage } from '@/pages/profile'
-import { ProfileEditPage, ProfileSetupPage } from '@/pages/profile-setup'
-import { RequestsPage } from '@/pages/requests'
-import { SessionsPage } from '@/pages/sessions'
-import { StudentPage } from '@/pages/student'
-import { VerifyEmailPage } from '@/pages/verify-email'
 import { ROUTES } from '@/shared/config'
+import { PageLoader } from '@/shared/ui'
 import { AppLayout } from './AppLayout'
 import { GuestOnly, RequireAuth, RequireProfile, RequireVerified, UnverifiedOnly } from './guards'
 
+/**
+ * Loads a page in its own chunk the first time its route is opened, so the first visit downloads
+ * only the shell and the page in view instead of the whole app.
+ */
+function page<M>(load: () => Promise<M>, pick: (module: M) => ComponentType) {
+  return async () => ({ Component: pick(await load()) })
+}
+
+const auth = () => import('@/pages/auth')
+const forum = () => import('@/pages/forum')
+const groups = () => import('@/pages/groups')
+const profileSetup = () => import('@/pages/profile-setup')
+
 export const router = createBrowserRouter([
   {
-    element: <GuestOnly />,
-    children: [
-      { path: ROUTES.login, element: <LoginPage /> },
-      { path: ROUTES.register, element: <RegisterPage /> },
-    ],
-  },
-  {
-    element: <RequireAuth />,
+    // Shown while the chunk of the first page loads.
+    hydrateFallbackElement: <PageLoader />,
     children: [
       {
-        element: <UnverifiedOnly />,
-        children: [{ path: ROUTES.verify, element: <VerifyEmailPage /> }],
+        element: <GuestOnly />,
+        children: [
+          { path: ROUTES.login, lazy: page(auth, (m) => m.LoginPage) },
+          { path: ROUTES.register, lazy: page(auth, (m) => m.RegisterPage) },
+        ],
       },
       {
-        element: <RequireVerified />,
+        element: <RequireAuth />,
         children: [
-          { path: ROUTES.onboarding, element: <ProfileSetupPage /> },
           {
-            element: <RequireProfile />,
+            element: <UnverifiedOnly />,
             children: [
-              { path: ROUTES.profileEdit, element: <ProfileEditPage /> },
               {
-                element: <AppLayout />,
+                path: ROUTES.verify,
+                lazy: page(() => import('@/pages/verify-email'), (m) => m.VerifyEmailPage),
+              },
+            ],
+          },
+          {
+            element: <RequireVerified />,
+            children: [
+              { path: ROUTES.onboarding, lazy: page(profileSetup, (m) => m.ProfileSetupPage) },
+              {
+                element: <RequireProfile />,
                 children: [
-                  { index: true, element: <DashboardPage /> },
-                  { path: ROUTES.matches, element: <MatchesPage /> },
-                  { path: ROUTES.requests, element: <RequestsPage /> },
-                  { path: ROUTES.chats, element: <ChatsPage /> },
-                  { path: `${ROUTES.chats}/:connectionId`, element: <ChatsPage /> },
-                  { path: ROUTES.groups, element: <GroupsPage /> },
-                  { path: `${ROUTES.groups}/:groupId`, element: <GroupPage /> },
-                  { path: ROUTES.forum, element: <ForumPage /> },
-                  { path: `${ROUTES.forum}/:postId`, element: <ForumPostPage /> },
-                  { path: ROUTES.sessions, element: <SessionsPage /> },
-                  { path: ROUTES.profile, element: <ProfilePage /> },
-                  { path: '/students/:userId', element: <StudentPage /> },
+                  { path: ROUTES.profileEdit, lazy: page(profileSetup, (m) => m.ProfileEditPage) },
+                  {
+                    element: <AppLayout />,
+                    children: [
+                      {
+                        index: true,
+                        lazy: page(() => import('@/pages/dashboard'), (m) => m.DashboardPage),
+                      },
+                      {
+                        path: ROUTES.matches,
+                        lazy: page(() => import('@/pages/matches'), (m) => m.MatchesPage),
+                      },
+                      {
+                        path: ROUTES.requests,
+                        lazy: page(() => import('@/pages/requests'), (m) => m.RequestsPage),
+                      },
+                      {
+                        path: `${ROUTES.chats}/:connectionId?`,
+                        lazy: page(() => import('@/pages/chats'), (m) => m.ChatsPage),
+                      },
+                      { path: ROUTES.groups, lazy: page(groups, (m) => m.GroupsPage) },
+                      { path: `${ROUTES.groups}/:groupId`, lazy: page(groups, (m) => m.GroupPage) },
+                      { path: ROUTES.forum, lazy: page(forum, (m) => m.ForumPage) },
+                      { path: `${ROUTES.forum}/:postId`, lazy: page(forum, (m) => m.ForumPostPage) },
+                      {
+                        path: ROUTES.sessions,
+                        lazy: page(() => import('@/pages/sessions'), (m) => m.SessionsPage),
+                      },
+                      {
+                        path: ROUTES.profile,
+                        lazy: page(() => import('@/pages/profile'), (m) => m.ProfilePage),
+                      },
+                      {
+                        path: ROUTES.student(':userId'),
+                        lazy: page(() => import('@/pages/student'), (m) => m.StudentPage),
+                      },
+                    ],
+                  },
                 ],
               },
             ],
           },
         ],
       },
+      { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
     ],
   },
-  { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
 ])

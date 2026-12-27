@@ -36,7 +36,8 @@
 }
 
 @media (max-width: 640px) {
-  .sort {
+  .sort,
+  .divider {
     display: none;
   }
 }

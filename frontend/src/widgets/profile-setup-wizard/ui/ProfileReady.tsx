@@ -1,5 +1,4 @@
 import { Check, CircleCheckBig } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useNavigate } from 'react-router'
 import { ROUTES } from '@/shared/config'
 import { Button, FormCard } from '@/shared/ui'
@@ -21,14 +20,9 @@ export function ProfileReady({ onEdit }: { onEdit: () => void }) {
         </Button>
       }
     >
-      <motion.div
-        className={styles.badge}
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      >
+      <div className={styles.badge}>
         <CircleCheckBig size={30} aria-hidden="true" />
-      </motion.div>
+      </div>
       <h2 className={styles.heading}>Nice work!</h2>
       <p className={styles.text}>
         Your StudyBuddy profile is complete. We’ll use your courses and study preferences to find a
